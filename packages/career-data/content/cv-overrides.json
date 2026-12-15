@@ -4,7 +4,7 @@
       "general": "Principal Engineer · Production LLM platforms in regulated lending · Evaluations, provider failover, cost tracing · TypeScript, Node.js, AWS"
     },
     "summary": {
-      "general": "I build production LLM platforms for regulated mortgage lending. I spent 4.5 years as Staff Engineer at House Numbers, one of its first two non-founding engineers, as the team grew from three to seven. I built its LLM evaluation, provider-failover and deterministic-validation layers. When Dark Matter Technologies acquired the House Numbers platform and team, I joined as Principal Engineer."
+      "general": "At House Numbers, I built an LLM-assisted service that handled 57,000+ emails, texts and calls in seven months. I joined as one of its first two non-founding engineers. The team grew from three to seven during my 4.5 years as Staff Engineer."
     },
     "timezoneLine": "UTC-5, US-hours overlap"
   },
@@ -19,10 +19,10 @@
       "techExcludeIds": ["aws"],
       "bullets": {
         "general": [
-          "Built and owned the communications service, keeping LLM classification separate from deterministic routing. It let operations retire manual-triage shifts and handled 57,000+ communications in a seven-month window.",
+          "Built and owned a communications service that classified messages with an LLM and routed them using deterministic rules. Operations retired manual triage shifts.",
           "Moved LLM infrastructure for four services off a vendor platform into an in-house layer with versioned prompts, provider failover, per-call cost tracing and evaluations.",
           "Led the document-extraction evaluation audit and wrote its methodology (ground truth from printed values, exact matching, a hash-locked answer key), giving the team a reproducible baseline for under $10 across three runs.",
-          "Moved document checks from LLM generation to deterministic, tested validation, so loan processors get reproducible results.",
+          "Replaced LLM document checks with tested, deterministic validation so loan processors get reproducible results.",
           "Rebuilt routing for the public borrower document-upload flow, resolving recurring failed-upload complaints.",
           "Wrote the engineering guide to handling PII in agent systems, later used to shape the company's data-retention and deletion work."
         ]
@@ -30,13 +30,14 @@
     },
     {
       "id": "xogito-group-2020-senior-software-development-engineer",
+      "keepTogether": true,
       "techExcludeIds": ["redux"],
       "bullets": {
         "general": [
-          "First engineer assigned to, then main backend engineer of, a multi-tenant SaaS for real-time quality-control inspections (NestJS, TypeScript, PostgreSQL, AWS, GitLab CI); owned backend architecture and delivery end to end.",
+          "First engineer on a multi-tenant SaaS platform for real-time quality inspections. Became its main backend engineer and owned architecture and delivery.",
           "Recovered a frustrated client's account after the project manager resigned: became the team's spokesperson, paired quick wins with core-workflow repairs, rebuilt trust within a few sprints and led the client product conversations for about six months; the client went on to commission additional projects.",
           "Onboarded and mentored new engineers with an approach later adopted at House Numbers as a rotating buddy program; 15+ people onboarded across the two companies.",
-          "Led the platform's legacy-SAP data migration: evaluated ETL tooling, built custom scripts where existing tools could not represent the source and target models, validated rounding compatibility early with platform users, and needed no post-migration reconciliation."
+          "Led a legacy SAP migration. Evaluated ETL tools, wrote custom scripts for incompatible data models and verified rounding with users before cutover. No reconciliation was needed afterward."
         ]
       }
     },
@@ -72,7 +73,7 @@
     {
       "id": "hire-me-mcp",
       "showOnCv": true,
-      "summary": "Public MCP server, RAG-backed interview agent (Neon pgvector, Gemini embeddings) and Next.js site over one typed career dataset; Vitest, Playwright e2e against real Vercel previews, and retrieval/agent evals as required CI gates.",
+      "summary": "Public MCP server, RAG-backed interview agent (Neon pgvector, Gemini embeddings) and Next.js site over one typed career dataset. Uses Vitest, Playwright e2e on Vercel previews, and retrieval and agent evals in CI.",
       "excludeLinkLabels": ["MCP endpoint"]
     },
     {

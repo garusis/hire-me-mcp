@@ -310,7 +310,9 @@ describe("renderCvHtml", () => {
     const html = renderCvHtml(FIXTURE_VIEW, FIXTURE_OPTIONS);
     const header = html.slice(0, html.indexOf("<h2>"));
     expect(header).toContain(FIXTURE_OPTIONS.siteUrl.replace(/^https?:\/\//, ""));
-    expect(header).toContain("Query it from any MCP client:");
+    expect(header).toContain("<strong>Portfolio and references:</strong>");
+    expect(header).toContain("<strong>For MCP clients:</strong>");
+    expect(header).toContain('<a href="https://example.test/api/mcp">example.test/api/mcp</a>');
     expect(header).toContain(FIXTURE_OPTIONS.mcpUrl.replace(/^https?:\/\//, ""));
   });
 

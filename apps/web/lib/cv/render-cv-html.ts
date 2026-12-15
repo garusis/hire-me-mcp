@@ -130,9 +130,9 @@ function link(url: string): string {
  * now the only one).
  */
 function renderPortfolioLine(options: Pick<RenderCvHtmlOptions, "siteUrl" | "mcpUrl">): string {
-  return `<p class="contact"><strong>Portfolio, references and a queryable MCP endpoint:</strong> ${link(
+  return `<p class="contact"><strong>Portfolio and references:</strong> ${link(
     options.siteUrl,
-  )} &middot; <strong>Query it from any MCP client:</strong> ${link(options.mcpUrl)}</p>`;
+  )} &middot; <strong>For MCP clients:</strong> ${link(options.mcpUrl)}</p>`;
 }
 
 function renderHeader(

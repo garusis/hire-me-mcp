@@ -1,12 +1,39 @@
+// @vitest-environment node
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInMemoryCareerDataRepository, emptyCareerDataset } from "@hire-me-mcp/core";
 import { PDFParse } from "pdf-parse";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { PRODUCTION_MCP_ENDPOINT_URL, PRODUCTION_SITE_URL } from "../../src/lib/config/site-url";
 import { getCvView } from "../../src/lib/content/cv";
 import { generateCvPdf } from "./generate-cv-pdf";
 import { renderCvHtml } from "./render-cv-html";
+
+it("keeps the public CV's two links on one line and the first three roles together on page one", async () => {
+  const view = getCvView();
+  const parser = new PDFParse({ data: readFileSync(join("public", "cv", view.filename)) });
+  try {
+    const { pages } = await parser.getText();
+    expect(pages).toHaveLength(2);
+    const first = pages[0]?.text ?? "";
+    const links = first.split("\n").find((line) => line.startsWith("Portfolio and references:"));
+    expect(links).toContain(`${new URL(PRODUCTION_SITE_URL).host} · For MCP clients:`);
+    expect(links).toContain(PRODUCTION_MCP_ENDPOINT_URL.replace(/^https?:\/\//, ""));
+    const text = first.replace(/-\n/g, "-").replace(/\s+/g, " ");
+    expect(text).toContain(view.summary);
+    for (const role of view.experience.slice(0, 3)) {
+      expect(text).toContain(role.company);
+      if (role.summary !== undefined) expect(text).toContain(role.summary);
+      for (const highlight of role.highlights) expect(text).toContain(highlight);
+      expect(text).toContain(`Tech: ${role.tech.join(", ")}.`);
+    }
+    expect(pages[1]?.text).toMatch(/^FullStack Labs/);
+    expect(pages[1]?.text).toContain("legacy SAP system with zero data loss");
+  } finally {
+    await parser.destroy();
+  }
+});
 
 /**
  * Integration coverage for #35's AC: the generated PDF exists, is
