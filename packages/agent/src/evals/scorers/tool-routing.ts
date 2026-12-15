@@ -808,6 +808,8 @@ function scoreStoryRoute(
  *   trace, else 0.
  * - `"list-career-stories"` (#294) — scores 1 if `list-career-stories`
  *   appears anywhere in the trace, else 0.
+ * - `"get-experience"` — requires a structured lookup returning the required
+ *   experience citations and no semantic search.
  * - `"deterministic-only"` — scores 1 if `search-career` does NOT appear
  *   anywhere in the trace (including an empty trace — trivially satisfied,
  *   nothing to violate), else 0. `list-career-stories` appearing does not
@@ -846,6 +848,7 @@ export function scoreToolRouting(
   toolCalls: readonly ToolCall[],
   expected: EvalCaseExpectedToolCall,
   options?: {
+    requiredExperienceIds?: readonly string[];
     expectedCompetencies?: readonly string[];
     answer?: string;
     acceptableStoryIds?: readonly string[];
@@ -856,6 +859,19 @@ export function scoreToolRouting(
   }
 
   const calledSearchCareer = toolCalls.some((call) => call.toolName === "search-career");
+  if (expected === "get-experience") {
+    const lookups = toolCalls.filter((call) => call.toolName === "get-experience");
+    const required = options?.requiredExperienceIds ?? [];
+    const hasEvidence = required.every((id) =>
+      lookups.some((call) =>
+        call.citations?.some((ref) => ref.entityType === "experience" && ref.entityId === id),
+      ),
+    );
+    return {
+      score: lookups.length > 0 && hasEvidence && !calledSearchCareer ? 1 : 0,
+      reason: `Expected get-experience to return [${required.join(", ")}] without search-career. Trace: ${traceOf(toolCalls)}.`,
+    };
+  }
   const passed = expected === "search-career" ? calledSearchCareer : !calledSearchCareer;
   const trace = traceOf(toolCalls);
 

@@ -229,6 +229,42 @@ describe("runEvalSuite", () => {
     expect(plain?.scores.answerAssertions).toBeNull();
   });
 
+  it("checks the required role against get-experience results without scoring a behavioral story", async () => {
+    const role = { entityType: "experience", entityId: "current-role" } as const;
+    const evalCase = makeCase({
+      id: "role",
+      expectedToolCall: "get-experience",
+      answerAssertions: { mustCiteEntity: [role] },
+    });
+    for (const matches of [true, false]) {
+      const report = await runEvalSuite(
+        {
+          cases: [evalCase],
+          budget: { maxCases: 1, maxTotalTokens: 1_000_000, maxCostUsd: 100 },
+          promptVersion: "test-version",
+          modelId: "gemini-3.6-flash",
+        },
+        {
+          runCase: async () => ({
+            answer: "He is a Principal Engineer [cite:experience:current-role].",
+            toolCitations: [role],
+            toolCalls: [
+              {
+                toolName: "get-experience",
+                args: {},
+                citations: [matches ? role : { ...role, entityId: "previous-role" }],
+              },
+            ],
+            usage: { inputTokens: 100, outputTokens: 50, totalTokens: 150 },
+          }),
+        },
+      );
+      const scores = report.cases[0]?.scores;
+      expect(scores?.storyCompleteness).toBeNull();
+      expect(scores?.toolRouting?.score).toBe(matches ? 1 : 0);
+    }
+  });
+
   it("scores toolRouting when a case declares expectedToolCall, using the run's toolCalls (#75, #294)", async () => {
     const runCase = vi.fn().mockResolvedValue({
       answer: "He built things [cite:skill:aws].",

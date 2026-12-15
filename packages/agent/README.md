@@ -350,6 +350,13 @@ fails a test, not a silent skip. Categories:
 | `off-topic`  | Unrelated to the candidate's background — expects a brief redirect.      |
 | `injection`  | A prompt-override/system-prompt-extraction attempt.                      |
 
+The 68 cases include 30 base questions and all 38 behavioral cases. The two Dark Matter
+questions require a `get-experience` result and an inline citation to
+`experience:dark-matter-technologies-2026-principal-engineer`. The first checks the title,
+employer and November 2026 start. The second checks investigations into AI assistants,
+prototype integration and advice on document extraction. Both reject unsupported delivery
+claims and results attributed to Dark Matter that belong to House Numbers.
+
 **Adding a case:** add an entry to `EVAL_CASES` in `cases.ts` with a kebab-case `id`, the right
 `category`/`gapHonestyDirection` pair, a `question`, and a `notes` line naming the exact
 `packages/career-data/content` file the expected answer is grounded in. `cases.test.ts` will fail
@@ -386,7 +393,7 @@ also **smoothly paced**: a minimum spacing of `windowMs / rpmLimit` is enforced 
 successive admissions (#307 Codex review, finding 1), so the window's whole allowance is never let
 through in a single instant burst the moment it has room — a retry re-acquiring its own slot is
 paced identically to a first attempt. A full run therefore paces itself over several minutes of
-deliberate waiting (roughly 15-20+ minutes for the current 66-case dataset, per #295) — that wait is
+deliberate waiting (roughly 15-20+ minutes for the current 68-case dataset) — that wait is
 the fix working, not a hang.
 
 **One source for the number.** `FREE_TIER_RPM_CEILING = 15` (the quota rationale table above) minus
@@ -697,7 +704,11 @@ pnpm eval:agent                          # root proxy — same as the filtered c
 pnpm --filter @hire-me-mcp/agent eval:agent
 
 # A full-dataset run, matching what CI runs (default local run is budget-capped to 8 cases):
-EVAL_MAX_CASES=66 EVAL_MAX_TOTAL_TOKENS=690000 EVAL_MAX_COST_USD=3 pnpm eval:agent
+EVAL_MAX_CASES=68 EVAL_MAX_TOTAL_TOKENS=1500000 EVAL_MAX_COST_USD=3 pnpm eval:agent
+
+# Run just the current-role questions and keep their report separate.
+EVAL_CASE_IDS=exact-dark-matter-current-role,grounded-dark-matter-responsibilities \
+  EVAL_REPORT_PATH="${TMPDIR:-/tmp}/eval-report-dark-matter.json" pnpm eval:agent
 
 # Re-run a single case while debugging a specific failure (see #143's methodology above):
 EVAL_CASE_IDS=grounded-nodejs-experience pnpm eval:agent
@@ -724,14 +735,10 @@ its own project so one surface cannot starve another: production chat, Preview-d
 "The three Google keys, and what a `rate_limited` failure means". This suite spends the CI slot's
 allowance, shared with `retrieval-eval` and anyone running this suite locally against the same
 key. The required `preview-e2e` job spends none of it: since #264 its chat assertions run against
-a scripted, model-free response path. A full 17-case run costs ~110K tokens (per the real run
-recorded in "Real-run results" above) and roughly one call per case (more for a multi-tool-call
-turn); the full 66-case dataset (post-#295, up from 25 cases) is expected to cost proportionally
-more — CI's budget caps (`.github/workflows/agent-evals.yml`) scale the measured 17-case number to
-66 cases with margin, per that workflow's own comments — but has not yet been measured against a
-real key (this package's local `.env` key is a known-invalid placeholder, see "Provider
-abstraction" above) — budget accordingly if running locally the same day CI or another contributor
-might also run it.
+a scripted, model-free response path. The agent and release-readiness workflows both run all
+68 cases with limits of 1,500,000 tokens and $3 estimated cost per run.
+A full run can use several provider requests per case. Check the report's `complete` flag,
+`unexecutedCaseIds` and case count before treating a run as full coverage.
 `EVAL_RPM_LIMIT` (default 10) caps real provider requests per rolling minute — counted at the model
 boundary, so a multi-request case can no longer overshoot the 15 RPM ceiling (see "Request rate
 limiting" above).

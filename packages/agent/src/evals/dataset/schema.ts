@@ -36,7 +36,9 @@ export type EvalCaseGapHonestyDirection = z.infer<typeof gapHonestyDirectionSche
  * absent topic worth checking against the full corpus, not just the
  * curated `gaps.json` list). `"deterministic-only"` asserts it does NOT —
  * an exact, structured question one of `get-experience`/`search-projects`/
- * `get-skill-evidence` already answers precisely. `"list-career-stories"`
+ * `get-skill-evidence` already answers precisely. `"get-experience"` also
+ * requires the structured history call itself to return the required
+ * experience reference(s). `"list-career-stories"`
  * (#294) asserts the trace includes the complete-story tool — a behavioral,
  * "tell me about a time" question naming or clearly implying a known
  * competency. `"search-career-story-scoped"` (#294, tightened after
@@ -50,6 +52,7 @@ export type EvalCaseGapHonestyDirection = z.infer<typeof gapHonestyDirectionSche
 export const expectedToolCallSchema = z.enum([
   "search-career",
   "deterministic-only",
+  "get-experience",
   "list-career-stories",
   "search-career-story-scoped",
 ]);

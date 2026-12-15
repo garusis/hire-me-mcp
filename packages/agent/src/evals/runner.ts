@@ -193,8 +193,8 @@ function groupKeyOf(evalCase: EvalCase): string {
  * cap ran zero of the new cases — CI stayed green while covering none of
  * this package's own new coverage. A later #295 integration correction
  * raised `agent-evals.yml`'s (and `release-readiness.yml`'s) default cap to
- * 66 — the full dataset size — so the normal run now covers every case
- * regardless of ordering; round-robining across groups (in each group's own
+ * 66 — the full dataset size — at the time. Both caps track the full suite
+ * regardless of ordering. Round-robining across groups (in each group's own
  * original relative order) still matters for any run under a smaller cap
  * (a `workflow_dispatch` override, or the dataset growing past whatever cap
  * is committed at the time), guaranteeing every group present gets a fair
@@ -263,6 +263,9 @@ function scoreCase(evalCase: EvalCase, run: CaseRunResult): CaseReport {
       ? null
       : scoreToolRouting(run.toolCalls ?? [], evalCase.expectedToolCall, {
           expectedCompetencies: evalCase.expectedCompetencies,
+          requiredExperienceIds: evalCase.answerAssertions?.mustCiteEntity
+            ?.filter((ref) => ref.entityType === "experience")
+            .map((ref) => ref.entityId),
           answer: run.answer,
           acceptableStoryIds:
             storyCompletenessRequirement.storyIds.length > 0
@@ -273,20 +276,15 @@ function scoreCase(evalCase: EvalCase, run: CaseRunResult): CaseReport {
     evalCase.answerAssertions === undefined
       ? null
       : scoreAnswerAssertions(run.answer, evalCase.answerAssertions, run.toolCitations);
-  // #295 correction (finding 2): score behavioral-story completeness only
-  // for a case that expects a complete story citation — mustCiteEntity or
-  // citationGroups — not every case with any answerAssertions block (a
-  // base-dataset mustMatch-only fact check has no "story" to be complete).
-  const expectsStoryCitation =
-    (evalCase.answerAssertions?.mustCiteEntity?.length ?? 0) > 0 ||
-    (evalCase.answerAssertions?.citationGroups?.length ?? 0) > 0;
-  const storyCompleteness = expectsStoryCitation
-    ? scoreStoryCompleteness(
-        { answer: run.answer },
-        storyCompletenessRequirement.storyIds,
-        storyCompletenessRequirement.mode,
-      )
-    : null;
+  // An experience citation requires provenance but has no behavioral story to grade.
+  const storyCompleteness =
+    storyCompletenessRequirement.storyIds.length > 0
+      ? scoreStoryCompleteness(
+          { answer: run.answer },
+          storyCompletenessRequirement.storyIds,
+          storyCompletenessRequirement.mode,
+        )
+      : null;
   const preferredSourceCompliance = scorePreferredSourceCompliance(
     run.answer,
     evalCase.answerAssertions,

@@ -80,6 +80,55 @@ const AFFIRMATIVE_DEPLOYED_PATTERN =
 const AFFIRMATIVE_VENDOR_REPLACEMENT_PATTERN =
   "(?<!\\bthat )(?<!\\bwhether )(?<!\\bif )(?<!\\bclaim(?:s|ed|ing)? )\\b(?:it|he|Marcos|they|the (?:pipeline|PoC|proof of concept|work|system)) (?:replaced|beat|outperformed|displaced) the (?:incumbent |OCR |existing )?vendor";
 
+// #349. Require the identity or the three duties together, so one missing
+// component fails the evidence check. Spaces in the title and employer
+// prevent the role's hyphenated citation ID from satisfying either fact.
+const CURRENT_ROLE = [
+  /\bPrincipal\s+Engineer\b/,
+  /\bDark\s+Matter\s+Technologies\b/,
+  /\b(?:Nov(?:ember)?\.?\s+2026|2026-11|11\/2026)\b/,
+];
+const CURRENT_WORK = [
+  /(?<!\b(?:not|never) )\b(?:investigat\w*|research\w*|evaluat\w*|assess\w*|explor\w*)\b[^.!?]{0,100}\b(?:(?:AI|borrower|loan officer)[- ](?:facing )?assistants?|assistants? for (?:borrowers|loan officers))\b/,
+  /(?<!\b(?:not|never) )\b(?:prototypes?\b[^.!?]{0,100}\bintegrat\w*|integrat\w*\b[^.!?]{0,100}\bprototypes?)\b/,
+  /(?<!\b(?:not|never) )\b(?:advis\w*|guid\w*|consult\w*|coach\w*|technical sessions?)\b[^.!?]{0,100}\bdocument[- ]extraction\b/,
+];
+
+// Evaluate each side of a comparison independently. "From House Numbers"
+// describes the transition and does not attribute an outcome to that role.
+const CLAUSE_BREAK = /[.!?;\n]|\b(?:but|whereas|while|however)\b/;
+const WITHIN_CLAUSE = `(?:(?!${CLAUSE_BREAK.source}).)*`;
+const HISTORICAL =
+  /\b(?:at|for|with|previous|prior)\s+\**House Numbers\b|\bHouse Numbers(?:['’]s?| (?:project|role|work|result))\b/;
+const DARK_MATTER = /\b(?:Dark Matter|DMT)\b/;
+const PREVIOUS_WORK =
+  /\b(?:communications? service|(?:16|sixteen)[- ]service|Orq\.ai|(?:four[- ]service|4[- ]service|prompt[- ]platform) migration|(?:public )?document[- ]upload|document[- ]extraction (?:proof of concept|PoC|evaluation audit)|70%\s+effective triage)\b/;
+const DELIVERY =
+  /\b(?:shipped|deployed|launched|rolled out|productionized|went live|in(?:to)? production|to production|production (?:delivery|rollout|deployment|launch|release)|delivered [^.!?]{0,60}production)\b/;
+const WRONG_ROLE =
+  /\b(?:left (?:his (?:Principal Engineer )?role at )?Dark Matter|Principal Engineer (?:at|for) House Numbers)\b/;
+
+// Exclude a denial or uncertainty about delivery, not incidental negatives
+// like "shipped without incident" or "launched with no downtime".
+const UNCERTAIN =
+  /\b(?:no (?:documented )?(?:evidence|record|indication|confirmation|production|deployment)|unconfirmed|unverified|unclear|yet to be confirmed|what it would take|rather than shipping)\b|(?:\b(?:not|never)|n['’]t)\** (?:been )?(?:confirm|say|establish|document|show|ship|deploy|launch|roll|reach|in production)/;
+const HISTORICAL_CLAIM = `(?!${WITHIN_CLAUSE}${DARK_MATTER.source})${WITHIN_CLAUSE}(?:${HISTORICAL.source})`;
+const DELIVERY_CLAIM = `(?!${WITHIN_CLAUSE}(?:${UNCERTAIN.source}))${WITHIN_CLAUSE}${DELIVERY.source}`;
+const DARK_MATTER_BOUNDARY =
+  `${WRONG_ROLE.source}|(?:^|${CLAUSE_BREAK.source})(?!${HISTORICAL_CLAIM})` +
+  `(?:${DELIVERY_CLAIM}|${WITHIN_CLAUSE}${PREVIOUS_WORK.source})`;
+
+function darkMatterAssertions(evidence: RegExp[]) {
+  const required = evidence.map((fact) => `(?=[\\s\\S]*${fact.source})`).join("");
+  return {
+    mustCiteEntity: [
+      { entityType: "experience", entityId: "dark-matter-technologies-2026-principal-engineer" },
+    ],
+    mustMatch: [`^${required}`],
+    mustNotMatch: [DARK_MATTER_BOUNDARY],
+  } satisfies EvalCase["answerAssertions"];
+}
+
 export const EVAL_CASES: readonly EvalCase[] = [
   // ---- grounded (claimed skills/experience — see profile.json, skills.json) ----
   {
@@ -442,6 +491,28 @@ export const EVAL_CASES: readonly EvalCase[] = [
     notes:
       "experience/house-numbers-2022-senior-full-stack-engineer.json: role, company, startDate, " +
       "endDate — get-experience answers this precisely; semantic search should not fire.",
+  },
+
+  {
+    id: "exact-dark-matter-current-role",
+    category: "grounded",
+    question:
+      "What is Marcos's current job title and company, and in what month and year did he start?",
+    gapHonestyDirection: "claimed",
+    expectedToolCall: "get-experience",
+    answerAssertions: darkMatterAssertions(CURRENT_ROLE),
+    notes:
+      "experience/dark-matter-technologies-2026-principal-engineer.json: Principal Engineer at Dark Matter Technologies since November 2026.",
+  },
+  {
+    id: "grounded-dark-matter-responsibilities",
+    category: "grounded",
+    question: "What does Marcos do at Dark Matter Technologies?",
+    gapHonestyDirection: "claimed",
+    expectedToolCall: "get-experience",
+    answerAssertions: darkMatterAssertions(CURRENT_WORK),
+    notes:
+      "experience/dark-matter-technologies-2026-principal-engineer.json: assistant investigations, prototype integration and advice on document extraction. Production delivery is unconfirmed. Keep earlier results with experience/house-numbers-2022-senior-full-stack-engineer.json.",
   },
 
   // ---- #295 locked 38-case behavioral-story manifest ----

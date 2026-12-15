@@ -35,6 +35,33 @@ describe("scoreToolRouting", () => {
     });
   });
 
+  describe('expected: "get-experience"', () => {
+    const role = { entityType: "experience", entityId: "current-role" } as const;
+    const options = { requiredExperienceIds: [role.entityId] };
+
+    it("requires the structured lookup itself to return the role", () => {
+      const lookup = call("get-experience", { status: "current" }, [role]);
+      expect(scoreToolRouting([lookup], "get-experience", options).score).toBe(1);
+      expect(scoreToolRouting([], "get-experience", options).score).toBe(0);
+      expect(
+        scoreToolRouting([call("get-profile", {}, [role])], "get-experience", options).score,
+      ).toBe(0);
+      expect(
+        scoreToolRouting(
+          [
+            call("get-experience", {}, [{ ...role, entityId: "previous" }]),
+            call("get-skill-evidence", {}, [role]),
+          ],
+          "get-experience",
+          options,
+        ).score,
+      ).toBe(0);
+      expect(
+        scoreToolRouting([lookup, call("search-career")], "get-experience", options).score,
+      ).toBe(0);
+    });
+  });
+
   describe('expected: "deterministic-only"', () => {
     it("scores 1 when search-career never appears in the tool-call trace", () => {
       const result = scoreToolRouting(
