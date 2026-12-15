@@ -842,8 +842,8 @@ against **any** deployment (a preview, production, or a local dev/production ser
 command each:
 
 ```bash
-pnpm docs-rot:snippets --target-url=https://hire-me-mcp-web.vercel.app
-pnpm docs-rot:links --target-url=https://hire-me-mcp-web.vercel.app
+pnpm docs-rot:snippets --target-url=https://www.garusis.dev
+pnpm docs-rot:links --target-url=https://www.garusis.dev
 
 # Against a Vercel Deployment-Protection-guarded preview, same bypass convention as preview-e2e:
 VERCEL_AUTOMATION_BYPASS_SECRET=<secret> pnpm docs-rot:snippets --target-url=https://<preview>.vercel.app

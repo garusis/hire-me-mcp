@@ -23,7 +23,7 @@ on:
       base_url:
         description: "Deployment origin to certify (defaults to production)"
         required: false
-        default: "https://hire-me-mcp-web.vercel.app"
+        default: "https://www.garusis.dev"
 
 # NO shared GitHub concurrency group (#264 follow-up). The old
 # `gemini-free-tier` group promised queueing GitHub does not implement —

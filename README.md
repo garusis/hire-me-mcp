@@ -7,13 +7,13 @@ back cited, grounded answers instead of guesses — no API key, no signup, one U
 
 [![CI](https://github.com/garusis/hire-me-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/garusis/hire-me-mcp/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/tag/garusis/hire-me-mcp?label=release)](https://github.com/garusis/hire-me-mcp/tags)
-[![Deployed on Vercel](https://img.shields.io/github/deployments/garusis/hire-me-mcp/production?label=vercel&logo=vercel)](https://hire-me-mcp-web.vercel.app)
+[![Deployed on Vercel](https://img.shields.io/github/deployments/garusis/hire-me-mcp/production?label=vercel&logo=vercel)](https://www.garusis.dev)
 
-**Live site:** <https://hire-me-mcp-web.vercel.app> · **Live MCP endpoint** (Streamable HTTP, no auth):
+**Live site:** <https://www.garusis.dev> · **Live MCP endpoint** (Streamable HTTP, no auth):
 
 <!-- BEGIN GENERATED: mcp-endpoint-url -->
 ```
-https://hire-me-mcp-web.vercel.app/api/mcp
+https://www.garusis.dev/api/mcp
 ```
 <!-- END GENERATED: mcp-endpoint-url -->
 
@@ -27,7 +27,7 @@ https://hire-me-mcp-web.vercel.app/api/mcp
 -->
 ![Terminal recording of a real MCP session: connecting to the live hire-me-mcp endpoint, listing its tools, then calling get-skill-evidence with "event-driven architecture" and receiving a cited, grounded answer pointing at a specific work-history entry.](docs/assets/mcp-demo.gif)
 
-- **Live site:** <https://hire-me-mcp-web.vercel.app>
+- **Live site:** <https://www.garusis.dev>
 - **Downloadable CV (PDF):** generated straight from `packages/career-data` — same source, same
   domain layer, no separately maintained copy. Linked from the site header ("Download CV") and
   `/llms.txt`'s Site section; the stable download path is `/cv/<slugified-name>-cv.pdf` on the
@@ -36,7 +36,7 @@ https://hire-me-mcp-web.vercel.app/api/mcp
   Next.js app, so PDF generation deliberately isn't wired into it). A print-ready HTML view of the
   same content is served at `/cv/print`.
 - **Agent docs:** [`docs/mcp.md`](docs/mcp.md) (every client, rate limits, troubleshooting) and
-  the site's own [`/llms.txt`](https://hire-me-mcp-web.vercel.app/llms.txt) entry point.
+  the site's own [`/llms.txt`](https://www.garusis.dev/llms.txt) entry point.
 - **Security checklist:** [`docs/security-checklist.md`](docs/security-checklist.md), landed with
   the v1.0 security review ([#57](https://github.com/garusis/hire-me-mcp/issues/57)).
 
@@ -49,7 +49,7 @@ connect by pasting the URL above into a "remote server" / "custom connector" fie
 
 <!-- BEGIN GENERATED: mcp-claude-code-snippet -->
 ```bash
-claude mcp add --transport http hire-me-mcp https://hire-me-mcp-web.vercel.app/api/mcp
+claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp
 ```
 <!-- END GENERATED: mcp-claude-code-snippet -->
 
@@ -60,7 +60,7 @@ claude mcp add --transport http hire-me-mcp https://hire-me-mcp-web.vercel.app/a
 {
   "mcpServers": {
     "hire-me-mcp": {
-      "url": "https://hire-me-mcp-web.vercel.app/api/mcp"
+      "url": "https://www.garusis.dev/api/mcp"
     }
   }
 }
@@ -151,7 +151,7 @@ each is consulted; real values are never committed):
 
 | Variable | Purpose |
 | --- | --- |
-| `SITE_URL` | Optional override for the site's own absolute origin. Not required — Vercel derives it automatically. |
+| `SITE_URL` | Optional site origin override. Production defaults to `https://www.garusis.dev` and previews use their own Vercel URL. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis credentials backing `/api/mcp` rate limiting. Unset fails open (no limiting) rather than erroring. |
 | `RATELIMIT_MAX_REQUESTS`, `RATELIMIT_WINDOW_SECONDS` | Override the MCP endpoint's rate-limit window. |
 | `CHAT_PROVIDER`, `CHAT_MODEL_ID` | Select and pin the chat agent's model provider/id. |
@@ -188,7 +188,7 @@ protection), plus how to reproduce the Vercel deployment locally, live in
   troubleshooting), including its **"Discovery: machine-readable metadata"** section on JSON-LD
   `Person`, per-route OpenGraph/Twitter cards, and `/.well-known/mcp.json` — and which of those are
   MCP-spec-defined (none, for this no-auth server) versus project convention.
-- **[`/llms.txt`](https://hire-me-mcp-web.vercel.app/llms.txt)** — the site's own agent entry
+- **[`/llms.txt`](https://www.garusis.dev/llms.txt)** — the site's own agent entry
   point, for a visitor who was handed the deployed URL rather than this repo.
 - **[`docs/security-checklist.md`](docs/security-checklist.md)** — the v1.0 security review:
   dependency/supply-chain audit, secrets hygiene, MCP input fuzzing, and production rate-limit

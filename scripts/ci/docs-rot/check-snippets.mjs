@@ -11,7 +11,7 @@
  *
  * Runnable locally against any deployment with a single command:
  *
- *   node scripts/ci/docs-rot/check-snippets.mjs --target-url=https://hire-me-mcp-web.vercel.app
+ *   node scripts/ci/docs-rot/check-snippets.mjs --target-url=https://www.garusis.dev
  *
  * or, against a Vercel-protected preview, with the bypass secret set:
  *
@@ -34,7 +34,7 @@ function parseTargetUrl(argv, env) {
   if (!raw) {
     throw new Error(
       "No target URL given. Pass --target-url=<url> or set TARGET_URL, e.g.:\n" +
-        "  node scripts/ci/docs-rot/check-snippets.mjs --target-url=https://hire-me-mcp-web.vercel.app",
+        "  node scripts/ci/docs-rot/check-snippets.mjs --target-url=https://www.garusis.dev",
     );
   }
   return raw.endsWith("/") ? raw.slice(0, -1) : raw;

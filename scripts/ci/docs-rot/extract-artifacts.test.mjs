@@ -14,6 +14,7 @@
  */
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { test } from "node:test";
 import {
@@ -331,7 +332,22 @@ test("runSnippetChecks checks the documented tool table against targetUrl, not t
 // pin the rule itself, including the production/cron direction, so a
 // future refactor cannot quietly send the tool-table check back to
 // production on PRs (or, just as bad, away from production on the cron).
-const DOCUMENTED_ENDPOINT = "https://hire-me-mcp-web.vercel.app/api/mcp";
+const DOCUMENTED_ENDPOINT = "https://www.garusis.dev/api/mcp";
+
+test("production workflows, scripts and demo use the documented MCP origin", () => {
+  const { origin } = new URL(DOCUMENTED_ENDPOINT);
+  const targets = [
+    [".github/workflows/docs-rot.yml", `PRODUCTION_TARGET_URL: ${origin}`],
+    [".github/workflows/release-readiness.yml", `default: "${origin}"`],
+    ["scripts/certify-production.mjs", `const PRODUCTION_URL = "${origin}"`],
+    ["scripts/ci/assert-scripted-chat-refused.mjs", `const PRODUCTION_URL = "${origin}"`],
+    ["scripts/demo/mcp-session-demo.mjs", `const ENDPOINT = "${DOCUMENTED_ENDPOINT}"`],
+  ];
+  for (const [path, expected] of targets) {
+    const source = readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
+    assert.ok(source.includes(expected), `${path} must use ${expected}`);
+  }
+});
 
 test("resolveToolsListUrl maps the documented path onto the PR preview's origin", () => {
   assert.equal(
@@ -342,7 +358,7 @@ test("resolveToolsListUrl maps the documented path onto the PR preview's origin"
 
 test("resolveToolsListUrl is the identity on the cron/push run, where targetUrl IS production", () => {
   assert.equal(
-    resolveToolsListUrl("https://hire-me-mcp-web.vercel.app", DOCUMENTED_ENDPOINT),
+    resolveToolsListUrl("https://www.garusis.dev", DOCUMENTED_ENDPOINT),
     DOCUMENTED_ENDPOINT,
   );
 });

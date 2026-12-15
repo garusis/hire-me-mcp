@@ -26,7 +26,7 @@ those tests too, on purpose, not as a side effect.
 | Header | Value | Why |
 | --- | --- | --- |
 | `Content-Security-Policy` | `default-src 'self'; script-src 'self' 'nonce-<per-request>' 'strict-dynamic'; style-src 'self' 'nonce-<per-request>'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests` | Enforcing, not report-only. No `unsafe-inline`/`unsafe-eval` anywhere. Every fetch directive is `'self'` — see "Why there is no external origin" below. `strict-dynamic` lets Next's own nonce'd hydration script propagate trust to scripts it inserts at runtime (Vercel Analytics' `/_vercel/insights/script.js`, appended via `document.createElement` from inside the already-trusted app bundle) without allowlisting an origin for it. `frame-ancestors 'none'` — this site is never meant to be framed by anyone, including itself. `upgrade-insecure-requests` is defense-in-depth; every asset is already same-origin HTTPS. |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | See "HSTS, and why it's mostly moot here" below. |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | See [HSTS](#hsts) below. |
 | `X-Content-Type-Options` | `nosniff` | Stops a browser from MIME-sniffing a response into an executable type it wasn't served as. Costs nothing, no reason to omit it anywhere. |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Sends the full URL as referrer to same-origin requests (useful for internal analytics), only the origin cross-origin, nothing over plain HTTP. The browser-default-safe baseline. |
 | `X-Frame-Options` | `DENY` | Belt-and-suspenders with `frame-ancestors 'none'` for the (much larger) population of tools that still only read the legacy header. |
@@ -137,36 +137,10 @@ black-box harness `protocol.spec.ts` uses) and
 `apps/web/e2e-preview/specs/security-headers.spec.ts` (the same sequence against a real deployed
 preview).
 
-## HSTS, and why it's mostly moot here
+## HSTS
 
-`Strict-Transport-Security: max-age=31536000; includeSubDomains` (one year, `includeSubDomains`,
-**no** `preload`) — reasoned against the actual deployment, not a generic recommendation:
-
-- **#33 closed with no custom domain.** This deployment is reached only at
-  `hire-me-mcp-web.vercel.app` — there is no subdomain to worry about locking out, and no DNS/TLS
-  configuration this header could interact badly with.
-- **`.app` is already HSTS-preloaded at the gTLD level.** Google, as the `.app` registry, requires
-  HTTPS for every `.app` registration and the entire TLD ships on browsers' built-in HSTS preload
-  list. That means every major browser already refuses a plaintext `http://hire-me-mcp-web.vercel.app`
-  request and upgrades to HTTPS *before this header, or any response at all, is ever read* — the
-  header cannot add any protection a browser doesn't already provide for this specific host.
-- **It's set anyway**, for three reasons that survive that fact: (1) it's what security scanners
-  (Mozilla Observatory, securityheaders.com) and a defense-in-depth baseline expect to see, so its
-  absence would read as an oversight rather than a reasoned decision; (2) not every HTTP client is
-  a browser that special-cases the `.app` TLD preload list — a non-browser client that does talk
-  plain HTTP once still benefits from the header on the redirect response; (3) it costs nothing and
-  removes no capability.
-- **`includeSubDomains` is safe to set now**: no subdomain of `hire-me-mcp-web.vercel.app` exists
-  or is served by this project, so there is nothing for it to lock out — the usual danger
-  (`includeSubDomains` breaking a subdomain that turns out to need plain HTTP) doesn't apply.
-- **`preload` is deliberately withheld.** Submission to the browser HSTS preload list is
-  effectively irreversible in practice (removal can take months to over a year to propagate) and
-  is meant for a domain whose hosting is final. Per #33, this one explicitly is not — a future
-  custom domain would need its own, separately reasoned `preload` decision made once that domain
-  and its HTTPS setup are actually final, not this one carried over by default.
-
-In short: **the `includeSubDomains`/`preload` decision the issue asks for is real, but its
-practical effect on `hire-me-mcp-web.vercel.app` today is close to zero**, because the `.app` TLD's
-own preload coverage already does the enforcement this header exists to provide. That's recorded
-explicitly here rather than left implicit, per the task's instruction not to treat it as settled by
-default.
+The site at `https://www.garusis.dev` retains its existing
+`Strict-Transport-Security: max-age=31536000; includeSubDomains` header.
+The domain change leaves the one-year policy and the omission of the
+`preload` directive unchanged. The header is set in
+`apps/web/src/lib/security/build-security-headers.ts`.

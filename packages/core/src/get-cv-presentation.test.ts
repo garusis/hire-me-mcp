@@ -113,6 +113,29 @@ const OVERRIDES: CvOverrides = {
 };
 
 describe("getCvPresentation", () => {
+  it("leads with the House Numbers impact and keeps Xogito's stack in the tech line", () => {
+    const { data } = getCvPresentation(createContentCareerDataRepository());
+    expect(data.summary).toContain("House Numbers");
+    expect(data.summary).toContain("LLM-assisted service");
+    expect(data.summary).toContain("one of its first two non-founding engineers");
+    expect(data.summary).toContain("4.5 years as Staff Engineer");
+    expect(data.summary).toContain("from three to seven");
+    expect(data.summary).toContain("57,000+");
+    expect(data.summary).toContain("seven months");
+    expect(data.summary).not.toMatch(/acqui|Dark Matter/i);
+    const xogito = data.experience.find((role) => role.company === "Xogito Group");
+    expect(xogito?.tech).toContain("NestJS");
+    expect(xogito?.bullets[0]).not.toMatch(/NestJS|TypeScript|PostgreSQL|AWS|GitLab CI/);
+    expect(xogito?.keepTogether).toBe(true);
+  });
+
+  it("describes the project's two evaluation suites without calling both required checks", () => {
+    const { data } = getCvPresentation(createContentCareerDataRepository());
+    const portfolio = data.projects.find((project) => project.id === "hire-me-mcp");
+    expect(portfolio?.summary).toContain("retrieval and agent evals in CI");
+    expect(portfolio?.summary).not.toContain("required CI gates");
+  });
+
   it("cites the canonical Dark Matter summary and bullets separately, even with a CV overlay", () => {
     const result = getCvPresentation(createContentCareerDataRepository());
     const citations = result.citations.filter(

@@ -306,11 +306,30 @@ describe("renderCvHtml", () => {
     expect(htmlNoTimezone).not.toContain("Remote (Fixture-5)");
   });
 
+  it("keeps www in the printed portfolio, MCP endpoint and project hosts", () => {
+    const siteUrl = "https://www.example.test";
+    const mcpUrl = `${siteUrl}/api/mcp`;
+    const project = {
+      name: "Portfolio",
+      role: "Creator",
+      summary: "Project description.",
+      links: [{ label: "Website", url: `${siteUrl}/` }],
+    };
+    const html = renderCvHtml({ ...FIXTURE_VIEW, projects: [project] }, { siteUrl, mcpUrl });
+    expect(html).toContain('<a href="https://www.example.test">www.example.test</a>');
+    expect(html).toContain(
+      '<a href="https://www.example.test/api/mcp">www.example.test/api/mcp</a>',
+    );
+    expect(html).toContain('<a href="https://www.example.test/">www.example.test</a>');
+  });
+
   it("renders the portfolio line with the site URL and the queryable MCP endpoint callout in the header (#309 stage 3, action 12; the former ai-variant header is now the only one)", () => {
     const html = renderCvHtml(FIXTURE_VIEW, FIXTURE_OPTIONS);
     const header = html.slice(0, html.indexOf("<h2>"));
     expect(header).toContain(FIXTURE_OPTIONS.siteUrl.replace(/^https?:\/\//, ""));
-    expect(header).toContain("Query it from any MCP client:");
+    expect(header).toContain("<strong>Portfolio and references:</strong>");
+    expect(header).toContain("<strong>For MCP clients:</strong>");
+    expect(header).toContain('<a href="https://example.test/api/mcp">example.test/api/mcp</a>');
     expect(header).toContain(FIXTURE_OPTIONS.mcpUrl.replace(/^https?:\/\//, ""));
   });
 

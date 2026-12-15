@@ -105,23 +105,20 @@ function formatEducationPeriod(startDate: string | undefined, endDate: string | 
 }
 
 /**
- * A link's visible display text (#299): `mailto:` shows the bare address;
- * any other URL is shown with its scheme, a leading `www.`, and one
- * trailing slash stripped (`https://www.linkedin.com/in/garusis/` ->
- * `linkedin.com/in/garusis`). The `href` always keeps the full URL, so
- * this is purely cosmetic — it never affects where the link goes.
+ * Keep portfolio, MCP and project hosts exact for readers copying links
+ * from print. Only social contact labels shorten a leading www (#299).
  */
-function display(url: string): string {
+function display(url: string, kind: "contact" | "web"): string {
   if (url.startsWith("mailto:")) {
     return url.slice("mailto:".length);
   }
   const withoutScheme = url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
-  const withoutWww = withoutScheme.replace(/^www\./i, "");
-  return withoutWww.endsWith("/") ? withoutWww.slice(0, -1) : withoutWww;
+  const label = kind === "contact" ? withoutScheme.replace(/^www\./i, "") : withoutScheme;
+  return label.endsWith("/") ? label.slice(0, -1) : label;
 }
 
-function link(url: string): string {
-  return `<a href="${escapeHtml(url)}">${escapeHtml(display(url))}</a>`;
+function link(url: string, kind: "contact" | "web" = "web"): string {
+  return `<a href="${escapeHtml(url)}">${escapeHtml(display(url, kind))}</a>`;
 }
 
 /**
@@ -130,9 +127,9 @@ function link(url: string): string {
  * now the only one).
  */
 function renderPortfolioLine(options: Pick<RenderCvHtmlOptions, "siteUrl" | "mcpUrl">): string {
-  return `<p class="contact"><strong>Portfolio, references and a queryable MCP endpoint:</strong> ${link(
+  return `<p class="contact"><strong>Portfolio and references:</strong> ${link(
     options.siteUrl,
-  )} &middot; <strong>Query it from any MCP client:</strong> ${link(options.mcpUrl)}</p>`;
+  )} &middot; <strong>For MCP clients:</strong> ${link(options.mcpUrl)}</p>`;
 }
 
 function renderHeader(
@@ -140,7 +137,9 @@ function renderHeader(
   options: Pick<RenderCvHtmlOptions, "siteUrl" | "mcpUrl">,
 ): string {
   const { profile } = view;
-  const contacts = profile.contacts.map((contact) => link(contact.url)).join(" &middot; ");
+  const contacts = profile.contacts
+    .map((contact) => link(contact.url, "contact"))
+    .join(" &middot; ");
   const locationLine =
     view.timezoneLine === undefined
       ? escapeHtml(profile.location)

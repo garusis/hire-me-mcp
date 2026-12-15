@@ -48,10 +48,10 @@
   <h1>Marcos Javier Alvarez</h1>
   <p class="contact"><strong>Principal Engineer · Production LLM platforms in regulated lending · Evaluations, provider failover, cost tracing · TypeScript, Node.js, AWS</strong></p>
   <p class="contact-line">Cúcuta, Colombia (Remote) &middot; UTC-5, US-hours overlap &middot; <a href="mailto:garusis@gmail.com">garusis@gmail.com</a> &middot; <a href="https://github.com/garusis">github.com/garusis</a> &middot; <a href="https://www.linkedin.com/in/garusis/">linkedin.com/in/garusis</a></p>
-  <p class="contact"><strong>Portfolio, references and a queryable MCP endpoint:</strong> <a href="https://hire-me-mcp-web.vercel.app">hire-me-mcp-web.vercel.app</a> &middot; <strong>Query it from any MCP client:</strong> <a href="https://hire-me-mcp-web.vercel.app/api/mcp">hire-me-mcp-web.vercel.app/api/mcp</a></p>
+  <p class="contact"><strong>Portfolio and references:</strong> <a href="https://www.garusis.dev">www.garusis.dev</a> &middot; <strong>For MCP clients:</strong> <a href="https://www.garusis.dev/api/mcp">www.garusis.dev/api/mcp</a></p>
 
   <h2>Summary</h2>
-  <p>I build production LLM platforms for regulated mortgage lending. I spent 4.5 years as Staff Engineer at House Numbers, one of its first two non-founding engineers, as the team grew from three to seven. I built its LLM evaluation, provider-failover and deterministic-validation layers. When Dark Matter Technologies acquired the House Numbers platform and team, I joined as Principal Engineer.</p>
+  <p>At House Numbers, I built an LLM-assisted service that handled 57,000+ emails, texts and calls in seven months. I joined as one of its first two non-founding engineers. The team grew from three to seven during my 4.5 years as Staff Engineer.</p>
 
   <h2>Experience</h2>
   <div class="entry">
@@ -63,13 +63,13 @@
   <div class="entry">
     <p class="role"><strong>House Numbers</strong> &mdash; Staff Engineer &middot; May 2022 – Oct 2026</p>
 
-    <ul><li>Built and owned the communications service, keeping LLM classification separate from deterministic routing. It let operations retire manual-triage shifts and handled 57,000+ communications in a seven-month window.</li><li>Moved LLM infrastructure for four services off a vendor platform into an in-house layer with versioned prompts, provider failover, per-call cost tracing and evaluations.</li><li>Led the document-extraction evaluation audit and wrote its methodology (ground truth from printed values, exact matching, a hash-locked answer key), giving the team a reproducible baseline for under $10 across three runs.</li><li>Moved document checks from LLM generation to deterministic, tested validation, so loan processors get reproducible results.</li><li>Rebuilt routing for the public borrower document-upload flow, resolving recurring failed-upload complaints.</li><li>Wrote the engineering guide to handling PII in agent systems, later used to shape the company's data-retention and deletion work.</li></ul>
+    <ul><li>Built and owned a communications service that classified messages with an LLM and routed them using deterministic rules. Operations retired manual triage shifts.</li><li>Moved LLM infrastructure for four services off a vendor platform into an in-house layer with versioned prompts, provider failover, per-call cost tracing and evaluations.</li><li>Led the document-extraction evaluation audit and wrote its methodology (ground truth from printed values, exact matching, a hash-locked answer key), giving the team a reproducible baseline for under $10 across three runs.</li><li>Replaced LLM document checks with tested, deterministic validation so loan processors get reproducible results.</li><li>Rebuilt routing for the public borrower document-upload flow, resolving recurring failed-upload complaints.</li><li>Wrote the engineering guide to handling PII in agent systems, later used to shape the company's data-retention and deletion work.</li></ul>
     <p class="tech">Tech: TypeScript, Node.js, React, MongoDB, AWS ECS, Redis, Kubernetes, OpenAI API, Anthropic API, New Relic, Zod.</p>
   </div>
-  <div class="entry">
+  <div class="entry keep-together">
     <p class="role"><strong>Xogito Group</strong> &mdash; Senior Software Development Engineer &middot; Dec 2020 – Mar 2022</p>
 
-    <ul><li>First engineer assigned to, then main backend engineer of, a multi-tenant SaaS for real-time quality-control inspections (NestJS, TypeScript, PostgreSQL, AWS, GitLab CI); owned backend architecture and delivery end to end.</li><li>Recovered a frustrated client's account after the project manager resigned: became the team's spokesperson, paired quick wins with core-workflow repairs, rebuilt trust within a few sprints and led the client product conversations for about six months; the client went on to commission additional projects.</li><li>Onboarded and mentored new engineers with an approach later adopted at House Numbers as a rotating buddy program; 15+ people onboarded across the two companies.</li><li>Led the platform's legacy-SAP data migration: evaluated ETL tooling, built custom scripts where existing tools could not represent the source and target models, validated rounding compatibility early with platform users, and needed no post-migration reconciliation.</li></ul>
+    <ul><li>First engineer on a multi-tenant SaaS platform for real-time quality inspections. Became its main backend engineer and owned architecture and delivery.</li><li>Recovered a frustrated client's account after the project manager resigned: became the team's spokesperson, paired quick wins with core-workflow repairs, rebuilt trust within a few sprints and led the client product conversations for about six months; the client went on to commission additional projects.</li><li>Onboarded and mentored new engineers with an approach later adopted at House Numbers as a rotating buddy program; 15+ people onboarded across the two companies.</li><li>Led a legacy SAP migration. Evaluated ETL tools, wrote custom scripts for incompatible data models and verified rounding with users before cutover. No reconciliation was needed afterward.</li></ul>
     <p class="tech">Tech: NestJS, TypeScript, PostgreSQL, Docker, GitLab CI, AWS.</p>
   </div>
   <div class="entry keep-together">
@@ -99,8 +99,8 @@
 
   <h2>Selected Projects</h2>
   <div class="entry">
-    <p class="role"><strong>hire-me-mcp</strong> &mdash; Creator and maintainer &middot; <a href="https://github.com/garusis/hire-me-mcp">github.com/garusis/hire-me-mcp</a> &middot; <a href="https://hire-me-mcp-web.vercel.app">hire-me-mcp-web.vercel.app</a></p>
-    <ul><li>Public MCP server, RAG-backed interview agent (Neon pgvector, Gemini embeddings) and Next.js site over one typed career dataset; Vitest, Playwright e2e against real Vercel previews, and retrieval/agent evals as required CI gates.</li></ul>
+    <p class="role"><strong>hire-me-mcp</strong> &mdash; Creator and maintainer &middot; <a href="https://github.com/garusis/hire-me-mcp">github.com/garusis/hire-me-mcp</a> &middot; <a href="https://www.garusis.dev">www.garusis.dev</a></p>
+    <ul><li>Public MCP server, RAG-backed interview agent (Neon pgvector, Gemini embeddings) and Next.js site over one typed career dataset. Uses Vitest, Playwright e2e on Vercel previews, and retrieval and agent evals in CI.</li></ul>
   </div>
   <div class="entry">
     <p class="role"><strong>cowork</strong> &mdash; Creator and maintainer &middot; <a href="https://github.com/garusis/cowork">github.com/garusis/cowork</a></p>

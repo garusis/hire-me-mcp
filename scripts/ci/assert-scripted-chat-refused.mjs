@@ -28,7 +28,7 @@
  * Run as a step of `pnpm certify:production`. Exits non-zero on failure.
  */
 
-const PRODUCTION_URL = "https://hire-me-mcp-web.vercel.app";
+const PRODUCTION_URL = "https://www.garusis.dev";
 const baseUrl = (process.env.BASE_URL ?? PRODUCTION_URL).replace(/\/$/, "");
 
 /** Kept in sync with `apps/web/lib/chat/test-scenarios.ts` — this script is plain Node and cannot import the TS module. */
