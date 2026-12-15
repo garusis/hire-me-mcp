@@ -21,7 +21,7 @@ import {
   createContentCareerDataRepository,
   getExperience,
   getProfile,
-  slugify,
+  slugify as slugifyId,
 } from "@hire-me-mcp/core";
 
 const repository = createContentCareerDataRepository();
@@ -35,5 +35,7 @@ export const profile = getProfile(repository).data;
 /** Same reverse-chronological order `apps/web/src/lib/content/experience.ts` exposes to `/experience` and the home page. */
 export const experience = getExperience(repository).data;
 
-/** Route slug for a career-data entity id — the same derivation `toSlug()` (`apps/web/src/lib/content/slug.ts`) uses. */
-export { slugify };
+/** Independently check the branded portfolio path while preserving the record ID. */
+export function slugify(id: string): string {
+  return id === "hire-me-mcp" ? "garusis-dev" : slugifyId(id);
+}

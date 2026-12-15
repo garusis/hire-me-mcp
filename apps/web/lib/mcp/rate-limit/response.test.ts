@@ -39,6 +39,7 @@ describe("buildRateLimitExceededResponse", () => {
 
     expect(body.error.code).toBe("rate_limited");
     expect(body.error.message).toContain("5");
+    expect(body.error.message).toContain("garusis.dev README");
     expect(body.error.message.toLowerCase()).not.toContain("stack");
     expect(body.error.message).not.toMatch(/\/Users\/|\/home\/|node_modules/);
     expect(body.error.message).not.toMatch(/UPSTASH|REDIS_REST_TOKEN/i);

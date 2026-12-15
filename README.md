@@ -1,6 +1,6 @@
-# hire-me-mcp
+# garusis.dev
 
-`hire-me-mcp` is Marcos Alvarez's portfolio, rebuilt as a live, queryable API: a public, anonymous
+`garusis.dev` is Marcos Alvarez's portfolio, rebuilt as a live, queryable API: a public, anonymous
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server and a Next.js site that both
 read from the same real career data, so any AI assistant can be handed this CV as a tool and get
 back cited, grounded answers instead of guesses — no API key, no signup, one URL to connect.
@@ -25,7 +25,7 @@ https://www.garusis.dev/api/mcp
   of the Claude Desktop/Code UI asking the same question if you'd rather
   show the chat experience instead of the raw protocol.
 -->
-![Terminal recording of a real MCP session: connecting to the live hire-me-mcp endpoint, listing its tools, then calling get-skill-evidence with "event-driven architecture" and receiving a cited, grounded answer pointing at a specific work-history entry.](docs/assets/mcp-demo.gif)
+![Terminal recording of a real MCP session: connecting to the live garusis.dev endpoint, listing its tools, then calling get-skill-evidence with "event-driven architecture" and receiving a cited, grounded answer pointing at a specific work-history entry.](docs/assets/mcp-demo.gif)
 
 - **Live site:** <https://www.garusis.dev>
 - **Downloadable CV (PDF):** generated straight from `packages/career-data` — same source, same
@@ -49,7 +49,7 @@ connect by pasting the URL above into a "remote server" / "custom connector" fie
 
 <!-- BEGIN GENERATED: mcp-claude-code-snippet -->
 ```bash
-claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp
+claude mcp add --transport http garusis-dev https://www.garusis.dev/api/mcp
 ```
 <!-- END GENERATED: mcp-claude-code-snippet -->
 
@@ -59,7 +59,7 @@ claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp
 ```json
 {
   "mcpServers": {
-    "hire-me-mcp": {
+    "garusis.dev": {
       "url": "https://www.garusis.dev/api/mcp"
     }
   }

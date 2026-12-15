@@ -26,9 +26,9 @@ describe("apps/web connection metadata (#17)", () => {
     expect(metadata.endpointUrl).toBe("https://a-preview-deploy.vercel.app/api/mcp");
   });
 
-  it("names the server hire-me-mcp, matching the identity registered in app/api/mcp/route.ts", () => {
+  it("names the server garusis.dev, matching the identity registered in app/api/mcp/route.ts", () => {
     const metadata = buildProductionConnectionMetadata(PRODUCTION_MCP_ENDPOINT_URL);
-    expect(metadata.serverName).toBe("hire-me-mcp");
+    expect(metadata.serverName).toBe("garusis.dev");
   });
 
   it("produces a schema-valid ConnectionMetadata object for the fixed production endpoint", () => {

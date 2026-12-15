@@ -1,3 +1,4 @@
+import { SITE_BRAND } from "../../../src/lib/config/brand";
 import { getProfileView } from "../../../src/lib/content";
 import { Container } from "../primitives/container";
 import { Link } from "../primitives/link";
@@ -14,7 +15,9 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <Container as="div" className={styles.inner}>
-        <p className="tabular-nums">© {year} hire-me-mcp</p>
+        <p className="tabular-nums">
+          © {year} {SITE_BRAND}
+        </p>
         <nav aria-label="Contact and profiles" className={styles.linkRow}>
           {profile.contacts.map((contact) => (
             <Link key={contact.url} href={contact.url} className={styles.mutedLink}>

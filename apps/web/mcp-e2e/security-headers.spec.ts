@@ -96,7 +96,7 @@ describe("MCP protocol sequence with headers enforced", () => {
     await client.connect(transport);
 
     const serverVersion = client.getServerVersion();
-    expect(serverVersion?.name).toBe("hire-me-mcp");
+    expect(serverVersion?.name).toBe("garusis.dev");
 
     const { tools } = await client.listTools();
     expect(tools.length).toBeGreaterThan(0);

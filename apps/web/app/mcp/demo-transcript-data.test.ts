@@ -87,6 +87,7 @@ describe("buildDemoTranscript (#225)", () => {
     expect(turns[0]?.speaker).toBe("You");
     expect(turns[1]?.speaker).toBe("Claude");
     expect(turns[1]?.text).toContain(DEMO_SKILL_TERM);
+    expect(turns[1]?.text).toContain("garusis.dev server");
   });
 
   it("every entity the transcript cites is a real record in the career dataset — no invented roles or projects", () => {

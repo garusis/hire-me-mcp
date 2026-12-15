@@ -43,6 +43,7 @@ describe("buildClientSetups (#43 per-client setup snippets, full parity per #250
     const claudeCode = setups.find((setup) => setup.id === "claude-code");
     expect(claudeCode?.snippet).toContain("claude mcp add");
     expect(claudeCode?.snippet).toContain("--transport http");
+    expect(claudeCode?.snippet).toContain("--transport http garusis-dev ");
   });
 
   it("gives VS Code / Cursor a valid mcp.json object with the endpoint under mcpServers.<name>.url", () => {

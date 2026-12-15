@@ -3,7 +3,7 @@ import { buildConnectionMetadata } from "../build-connection-metadata";
 import { renderCurlJsonRpcSnippet } from "./curl-jsonrpc";
 
 const METADATA = buildConnectionMetadata({
-  serverName: "hire-me-mcp",
+  serverName: "garusis.dev",
   description: "A public MCP server over career data.",
   endpointUrl: "https://www.garusis.dev/api/mcp",
   tools: [

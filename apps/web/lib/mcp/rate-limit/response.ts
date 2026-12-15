@@ -11,6 +11,7 @@
  * discover when to retry.
  */
 
+import { SITE_BRAND } from "../../../src/lib/config/brand";
 import type { RateLimitOutcome } from "./limiter";
 
 const RATE_LIMITED_ERROR_CODE = "rate_limited";
@@ -44,7 +45,7 @@ export function buildRateLimitExceededResponse(
       message:
         `Too many requests from this client — the limit is ${outcome.limit} requests per ` +
         `configured window. Retry after ${retryAfter} second(s). See the "Rate limiting" ` +
-        "section of the hire-me-mcp README for the current default limit and how it's configured.",
+        `section of the ${SITE_BRAND} README for the current default limit and how it's configured.`,
     },
   };
 

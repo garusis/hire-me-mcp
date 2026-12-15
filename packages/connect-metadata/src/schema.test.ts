@@ -8,7 +8,7 @@ const VALID_TOOL = {
 };
 
 const VALID_METADATA = {
-  serverName: "hire-me-mcp",
+  serverName: "garusis.dev",
   description: "A public MCP server over Marcos Alvarez's career data.",
   endpointUrl: "https://www.garusis.dev/api/mcp",
   transport: "streamable-http",

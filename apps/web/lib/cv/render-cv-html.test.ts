@@ -184,6 +184,21 @@ describe("renderCvHtml", () => {
     );
   });
 
+  it("keeps GitHub clickable without printing the repository slug when a live site is printed", () => {
+    const project = {
+      name: "example.test",
+      role: "Creator",
+      summary: "Project description.",
+      links: [
+        { label: "GitHub", url: "https://github.com/fixture-person/old-name" },
+        { label: "Live site", url: "https://www.example.test" },
+      ],
+    };
+    const html = renderCvHtml({ ...FIXTURE_VIEW, projects: [project] }, FIXTURE_OPTIONS);
+    expect(html).toContain('<a href="https://github.com/fixture-person/old-name">GitHub</a>');
+    expect(html).toContain('<a href="https://www.example.test">www.example.test</a>');
+  });
+
   it("omits the Selected Projects section entirely when the view has no projects", () => {
     const html = renderCvHtml({ ...FIXTURE_VIEW, projects: [] }, FIXTURE_OPTIONS);
     expect(html).not.toContain("Selected Projects");

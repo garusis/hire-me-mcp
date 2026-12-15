@@ -1,4 +1,5 @@
 import { createMcpHandler } from "mcp-handler";
+import { SERVER_NAME } from "../../../lib/mcp/connection-metadata";
 import { defineTool } from "../../../lib/mcp/define-tool";
 import { readRateLimitConfig } from "../../../lib/mcp/rate-limit/config";
 import { selectRateLimiter } from "../../../lib/mcp/rate-limit/select-limiter";
@@ -61,7 +62,7 @@ const handler = createMcpHandler(
   },
   {
     serverInfo: {
-      name: "hire-me-mcp",
+      name: SERVER_NAME,
       version: packageJson.version,
     },
     instructions:

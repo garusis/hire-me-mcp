@@ -26,6 +26,7 @@ describe("buildPageMetadata", () => {
       description: "A stub description.",
       url: `${SITE_URL}/experience`,
       type: "website",
+      siteName: "garusis.dev",
     });
   });
 

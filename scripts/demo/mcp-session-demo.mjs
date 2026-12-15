@@ -58,9 +58,9 @@ async function main() {
   const init = await mcpRequest("initialize", {
     protocolVersion: "2025-06-18",
     capabilities: {},
-    clientInfo: { name: "hire-me-mcp-demo", version: "1.0" },
+    clientInfo: { name: "garusis.dev-demo", version: "1.0" },
   });
-  console.log(`< initialize: connected to "${init.serverInfo.name}" v${init.serverInfo.version}\n`);
+  console.log(`< initialize: negotiated MCP protocol version ${init.protocolVersion}\n`);
   await sleep(600);
 
   const tools = await mcpRequest("tools/list");

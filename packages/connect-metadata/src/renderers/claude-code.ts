@@ -8,5 +8,7 @@
 import type { ConnectionMetadata } from "../schema";
 
 export function renderClaudeCodeSnippet(metadata: ConnectionMetadata): string {
-  return `claude mcp add --transport http ${metadata.serverName} ${metadata.endpointUrl}`;
+  // Claude Code accepts only letters, digits, hyphens and underscores in local aliases.
+  const alias = metadata.serverName.replaceAll(".", "-");
+  return `claude mcp add --transport http ${alias} ${metadata.endpointUrl}`;
 }

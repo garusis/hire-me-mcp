@@ -14,7 +14,7 @@ describe("GET /llms.txt", () => {
   it("returns 200 with a text/plain; charset=utf-8 content type", async () => {
     getSiteUrl.mockReturnValue("https://stub-deploy.example.com");
     getMcpEndpointUrl.mockReturnValue("https://stub-deploy.example.com/api/mcp");
-    renderLlmsTxt.mockReturnValue("# hire-me-mcp\n");
+    renderLlmsTxt.mockReturnValue("# garusis.dev\n");
     const { GET } = await import("./route.js");
 
     const response = await GET();
@@ -26,13 +26,13 @@ describe("GET /llms.txt", () => {
   it("serves the body rendered from the runtime site URL and MCP endpoint URL", async () => {
     getSiteUrl.mockReturnValue("https://stub-deploy.example.com");
     getMcpEndpointUrl.mockReturnValue("https://stub-deploy.example.com/api/mcp");
-    renderLlmsTxt.mockReturnValue("# hire-me-mcp\n\n> stub blurb\n");
+    renderLlmsTxt.mockReturnValue("# garusis.dev\n\n> stub blurb\n");
     const { GET } = await import("./route.js");
 
     const response = await GET();
     const body = await response.text();
 
-    expect(body).toBe("# hire-me-mcp\n\n> stub blurb\n");
+    expect(body).toBe("# garusis.dev\n\n> stub blurb\n");
     expect(renderLlmsTxt).toHaveBeenCalledWith({
       siteUrl: "https://stub-deploy.example.com",
       endpointUrl: "https://stub-deploy.example.com/api/mcp",

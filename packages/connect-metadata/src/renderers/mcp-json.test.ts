@@ -3,7 +3,7 @@ import { buildConnectionMetadata } from "../build-connection-metadata";
 import { renderMcpServersJson } from "./mcp-json";
 
 const METADATA = buildConnectionMetadata({
-  serverName: "hire-me-mcp",
+  serverName: "garusis.dev",
   description: "A public MCP server over career data.",
   endpointUrl: "https://www.garusis.dev/api/mcp",
   tools: [
@@ -30,7 +30,7 @@ describe("renderMcpServersJson", () => {
     const parsed = JSON.parse(renderMcpServersJson(METADATA)) as {
       mcpServers: Record<string, { url: string }>;
     };
-    expect(parsed.mcpServers["hire-me-mcp"]?.url).toBe("https://www.garusis.dev/api/mcp");
+    expect(parsed.mcpServers["garusis.dev"]?.url).toBe("https://www.garusis.dev/api/mcp");
   });
 
   it("keys the server entry by the metadata's serverName, not a hardcoded literal", () => {

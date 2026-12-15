@@ -19,10 +19,11 @@ import {
   buildConnectionMetadata as build,
   type ConnectionMetadata,
 } from "@hire-me-mcp/connect-metadata";
+import { SITE_BRAND } from "../../src/lib/config/brand";
 import { MCP_TOOL_CATALOGUE } from "./tool-catalogue";
 
 /** Server identity, matching `app/api/mcp/route.ts`'s registered `name`. */
-export const SERVER_NAME = "hire-me-mcp";
+export const SERVER_NAME = SITE_BRAND;
 
 export const SERVER_DESCRIPTION =
   "A public, anonymous Model Context Protocol server over Marcos Alvarez's real career data — " +

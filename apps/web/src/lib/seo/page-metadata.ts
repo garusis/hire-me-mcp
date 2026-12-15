@@ -24,6 +24,7 @@
  */
 
 import type { Metadata } from "next";
+import { SITE_BRAND } from "../config/brand";
 import { getSiteUrl } from "../config/site-url";
 
 export interface PageMetadataInput {
@@ -70,6 +71,7 @@ export function buildPageMetadata(
     alternates: { canonical: path },
     ...(indexable ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
+      siteName: SITE_BRAND,
       title,
       description,
       url: `${siteUrl}${path}`,

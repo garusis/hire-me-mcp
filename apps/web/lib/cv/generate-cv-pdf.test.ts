@@ -30,6 +30,8 @@ it("keeps the public CV's two links on one line and the first three roles togeth
     }
     expect(pages[1]?.text).toMatch(/^FullStack Labs/);
     expect(pages[1]?.text).toContain("legacy SAP system with zero data loss");
+    expect(pages[1]?.text).toContain("garusis.dev — Creator and maintainer");
+    expect(pages[1]?.text).not.toContain("hire-me-mcp");
   } finally {
     await parser.destroy();
   }

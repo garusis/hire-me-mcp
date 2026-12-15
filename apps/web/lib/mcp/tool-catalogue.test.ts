@@ -48,6 +48,11 @@ describe("MCP_TOOL_CATALOGUE (#43)", () => {
     }
   });
 
+  it("identifies the public server in the ping prompt", () => {
+    const ping = MCP_TOOL_CATALOGUE.find((tool) => tool.name === "ping");
+    expect(ping?.examplePrompt).toContain("garusis.dev server");
+  });
+
   it("gives every tool a non-empty example prompt a visitor could paste into their assistant", () => {
     for (const entry of MCP_TOOL_CATALOGUE) {
       expect(entry.examplePrompt.trim().length).toBeGreaterThan(0);

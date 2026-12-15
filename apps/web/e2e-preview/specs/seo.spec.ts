@@ -18,6 +18,24 @@ function readPngDimensions(body: Buffer): { width: number; height: number } {
   return { width: body.readUInt32BE(16), height: body.readUInt32BE(20) };
 }
 
+test("the public portfolio slug replaces the previous page and image paths", async ({
+  request,
+  baseURL,
+}) => {
+  for (const suffix of ["", "/opengraph-image"]) {
+    const oldUrl = `${baseURL}/projects/hire-me-mcp${suffix}`;
+    const response = await request.get(oldUrl, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(new URL(response.headers().location ?? "", oldUrl).pathname).toBe(
+      `/projects/garusis-dev${suffix}`,
+    );
+  }
+  const sitemap = await request.get(`${baseURL}/sitemap.xml`);
+  const xml = await sitemap.text();
+  expect(xml).toContain("/projects/garusis-dev</loc>");
+  expect(xml).not.toContain("/projects/hire-me-mcp</loc>");
+});
+
 test("sitemap.xml is reachable and well-formed", async ({ request, baseURL }) => {
   const response = await request.get(`${baseURL}/sitemap.xml`);
   expect(response.ok()).toBe(true);
@@ -174,7 +192,7 @@ test("GET /.well-known/mcp.json returns 200, application/json, and a tool list m
   expect(response.headers()["content-type"]).toContain("application/json");
 
   const body = await response.json();
-  expect(body.serverName).toBe("hire-me-mcp");
+  expect(body.serverName).toBe("garusis.dev");
   expect(body.transport).toBe("streamable-http");
   expect(body.auth).toBe("none");
   expect(body.endpointUrl).toBe(`${baseURL}/api/mcp`);
