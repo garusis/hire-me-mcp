@@ -12,6 +12,25 @@ describe("GOLDEN_QUERIES", () => {
     expect(GOLDEN_QUERIES.length).toBeGreaterThanOrEqual(20);
   });
 
+  it("requires the current employer for the mortgage assistant assessment without naming it in the query", () => {
+    const entry = GOLDEN_QUERIES.find(({ id }) => id === "fuzzy-mortgage-assistant-integration");
+    expect(entry).toMatchObject({
+      category: "fuzzy",
+      expectedSources: [
+        { sourceType: "experience", sourceId: "dark-matter-technologies-2026-principal-engineer" },
+      ],
+    });
+    expect(entry?.query).not.toMatch(/dark matter|house numbers/i);
+    expect(entry?.query).toMatch(/borrowers and loan officers/i);
+  });
+
+  it("keeps required source sets attainable in the default top five", () => {
+    for (const entry of GOLDEN_QUERIES) {
+      if (entry.matchMode !== "any")
+        expect(entry.expectedSources.length, entry.id).toBeLessThanOrEqual(5);
+    }
+  });
+
   it("includes at least one entry in each of the four required categories", () => {
     const categories = new Set(GOLDEN_QUERIES.map((entry) => entry.category));
     expect(categories).toEqual(new Set(["exact", "fuzzy", "cross-cutting", "absent-topic"]));

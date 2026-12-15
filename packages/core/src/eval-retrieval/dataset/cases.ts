@@ -5,13 +5,8 @@
  * never chunk ids — see `./schema.ts`'s docstring) `searchCareer` (#34)
  * should surface.
  *
- * **Target size**: 25 entries, chosen so a single flaky query moves the
- * aggregate recall/precision/MRR by at most 4 percentage points — enough
- * margin that one borderline case can't single-handedly swing a threshold
- * verdict. **Weighted toward fuzzy/cross-cutting** (14 of 25, 56%) per the
- * issue's locked decision that semantic search must "earn its keep" on
- * exactly those categories, with `exact` entries (6) kept as a sanity floor
- * and `absent-topic` entries (5) covering genuinely-absent topics.
+ * Fuzzy and cross-cutting prompts carry most of the coverage. Keep each
+ * required source set within the default five-result window.
  *
  * Every `notes` field cites the exact `packages/career-data/content/*` file
  * the entry is grounded in or absent from, for reviewers checking the
@@ -82,6 +77,17 @@ export const GOLDEN_QUERIES: readonly GoldenQuery[] = [
   },
 
   // ---- fuzzy (recruiter phrasing, no literal wording overlap) ----
+  {
+    id: "fuzzy-mortgage-assistant-integration",
+    query:
+      "Where has Marcos assessed whether AI assistants could fit into mortgage software for borrowers and loan officers?",
+    category: "fuzzy",
+    expectedSources: [
+      { sourceType: "experience", sourceId: "dark-matter-technologies-2026-principal-engineer" },
+    ],
+    notes:
+      "experience/dark-matter-technologies-2026-principal-engineer.json: summary and highlights.0–1 cover assistant investigations and integration assessment.",
+  },
   {
     id: "fuzzy-event-driven-architecture",
     query: "Does he have experience with event-driven architecture?",
