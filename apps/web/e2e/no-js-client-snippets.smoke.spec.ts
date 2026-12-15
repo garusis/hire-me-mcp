@@ -1,11 +1,10 @@
 import {
-  type BuildConnectionMetadataInput,
   buildClientSnippets,
-  buildConnectionMetadata,
+  connectionMetadataSchema,
   renderClaudeCodeSnippet,
   renderMcpServersJson,
 } from "@hire-me-mcp/connect-metadata";
-import { expect, test } from "@playwright/test";
+import { type APIRequestContext, expect, test } from "@playwright/test";
 
 /**
  * Regression guard for #154: `ClientTabs` (`app/mcp/client-tabs.tsx`) used
@@ -23,15 +22,9 @@ import { expect, test } from "@playwright/test";
  * routes, and asserts every client's own snippet text is present in the raw
  * HTML body.
  *
- * The snippet fixtures are never hand-typed here: they come straight off
- * `@hire-me-mcp/connect-metadata` — `buildClientSnippets` for the home
- * page's Connect panel (the exact function `app/page.tsx` calls) and the
- * same per-client renderer functions `app/mcp/client-setups.ts` calls for
- * `/mcp` (`renderClaudeCodeSnippet`, `renderMcpServersJson`; `/mcp`'s
- * "Claude (web/desktop)" and "Generic" entries are the bare endpoint URL,
- * same as home's). `serverName` and `endpointUrl` are read out of the live
- * page itself (never hardcoded) so this test can't silently assert a stale
- * value if either changes.
+ * Use the real server name and endpoint published by /.well-known/mcp.json.
+ * The Claude Code CLI requires an alias without dots, while JSON clients
+ * use the public name unchanged. Neither is a source for the other.
  *
  * `app/mcp/client-setups.ts` and `lib/mcp/connection-metadata.ts` can't be
  * imported directly from this file: both pull in `src/lib/content/
@@ -39,7 +32,7 @@ import { expect, test } from "@playwright/test";
  * fine inside a Next.js server build or Vitest (which aliases it away, see
  * `vitest.setup.server-only.ts`), but this suite runs under Playwright's
  * plain Node runtime with no such alias, so importing that chain throws at
- * module load. Building metadata from `@hire-me-mcp/connect-metadata`
+ * module load. Validating the live metadata via `@hire-me-mcp/connect-metadata`
  * directly (a framework-free package with no such dependency) avoids that
  * without weakening what's asserted — the renderers are the actual single
  * source of truth every page's snippet ultimately comes from.
@@ -79,38 +72,19 @@ function extractEndpointUrl(html: string): string {
   return match[0];
 }
 
-/** Reads the real server name off the rendered Claude Code CLI command, rather than hardcoding it. */
-function extractServerName(html: string): string {
-  const match = CLAUDE_CODE_COMMAND_PATTERN.exec(html);
-  if (!match?.[1]) {
-    throw new Error(
-      "expected the Claude Code CLI command (claude mcp add --transport http <name> <url>) " +
-        "to appear in the raw HTML, found none",
-    );
-  }
-  return match[1];
-}
+async function readConnectionMetadata(request: APIRequestContext, html: string) {
+  const descriptor = await request.get("/.well-known/mcp.json");
+  expect(descriptor.ok()).toBe(true);
+  const metadata = connectionMetadataSchema.parse(await descriptor.json());
+  expect(extractEndpointUrl(html)).toBe(metadata.endpointUrl);
 
-/**
- * Placeholder tools — `buildConnectionMetadata` requires at least 3
- * distinct example prompts (its schema's floor), but none of the
- * per-client snippet renderers this test exercises read `tools` or
- * `examplePrompts` at all.
- */
-function stubConnectionMetadataInput(
-  serverName: string,
-  endpointUrl: string,
-): BuildConnectionMetadataInput {
-  return {
-    serverName,
-    description: "stub description for #154's no-JS snippet-visibility test",
-    endpointUrl,
-    tools: [
-      { name: "stub-tool-1", description: "stub tool", examplePrompt: "stub prompt one" },
-      { name: "stub-tool-2", description: "stub tool", examplePrompt: "stub prompt two" },
-      { name: "stub-tool-3", description: "stub tool", examplePrompt: "stub prompt three" },
-    ],
-  };
+  const command = CLAUDE_CODE_COMMAND_PATTERN.exec(html);
+  expect(command?.[1], "expected a valid Claude Code CLI alias in the raw HTML").toMatch(
+    /^[a-zA-Z0-9_-]+$/,
+  );
+  expect(html).toContain(renderClaudeCodeSnippet(metadata));
+  expect(html).toContain(renderMcpServersJson(metadata));
+  return metadata;
 }
 
 function assertEverySnippetPresent(
@@ -132,9 +106,7 @@ test("/ (home Connect panel) — every client's snippet from buildClientSnippets
   expect(response.ok()).toBe(true);
   const html = decodeHtmlEntities(await response.text());
 
-  const endpointUrl = extractEndpointUrl(html);
-  const serverName = extractServerName(html);
-  const metadata = buildConnectionMetadata(stubConnectionMetadataInput(serverName, endpointUrl));
+  const metadata = await readConnectionMetadata(request, html);
   const snippets = buildClientSnippets(metadata);
   // Sanity check the fixture itself isn't accidentally trivial — the whole
   // point of #154 is that there's more than one client tab to hide.
@@ -150,20 +122,9 @@ test("/mcp — every client's snippet (rendered via the same connect-metadata fu
   expect(response.ok()).toBe(true);
   const html = decodeHtmlEntities(await response.text());
 
-  const endpointUrl = extractEndpointUrl(html);
-  const serverName = extractServerName(html);
-  const metadata = buildConnectionMetadata(stubConnectionMetadataInput(serverName, endpointUrl));
+  const metadata = await readConnectionMetadata(request, html);
 
-  // Mirrors app/mcp/client-setups.ts's buildClientSetups: same four
-  // clients, same renderer calls for each — "Claude (web/desktop)" and
-  // "Generic" are the bare endpoint URL, "Claude Code" and "Cursor" go
-  // through the shared connect-metadata renderers.
-  const setups = [
-    { label: "Claude (web/desktop)", snippet: metadata.endpointUrl },
-    { label: "Claude Code", snippet: renderClaudeCodeSnippet(metadata) },
-    { label: "Cursor", snippet: renderMcpServersJson(metadata) },
-    { label: "Generic MCP client", snippet: metadata.endpointUrl },
-  ];
+  const setups = buildClientSnippets(metadata);
   expect(setups.length).toBeGreaterThan(1);
 
   assertEverySnippetPresent(html, setups);
