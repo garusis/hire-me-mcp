@@ -7,7 +7,7 @@ import {
 } from "./src/lib/security/build-security-headers";
 
 function request(path: string): NextRequest {
-  return new NextRequest(new URL(path, "https://hire-me-mcp-web.vercel.app"));
+  return new NextRequest(new URL(path, "https://www.garusis.dev"));
 }
 
 describe("proxy", () => {

@@ -62,7 +62,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
-const PRODUCTION_URL = "https://hire-me-mcp-web.vercel.app";
+const PRODUCTION_URL = "https://www.garusis.dev";
 const baseUrl = process.env.BASE_URL ?? PRODUCTION_URL;
 
 const REQUIRED_ENV = [

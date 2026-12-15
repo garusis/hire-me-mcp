@@ -3,7 +3,7 @@
  * #78 launch collateral — the script behind docs/assets/mcp-demo.gif.
  *
  * A real MCP Streamable HTTP client that connects to the LIVE production
- * endpoint (https://hire-me-mcp-web.vercel.app/api/mcp), runs the standard
+ * endpoint (https://www.garusis.dev/api/mcp), runs the standard
  * `initialize` -> `tools/list` -> `tools/call` sequence, and prints the
  * exact JSON-RPC responses the server returns. Nothing here is scripted
  * output or a mock — every line printed is the live response body, so the
@@ -15,7 +15,7 @@
  *   node scripts/demo/mcp-session-demo.mjs
  */
 
-const ENDPOINT = "https://hire-me-mcp-web.vercel.app/api/mcp";
+const ENDPOINT = "https://www.garusis.dev/api/mcp";
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));

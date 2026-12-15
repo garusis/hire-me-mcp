@@ -109,7 +109,7 @@ describe("generateMetadata", () => {
 
   it("emits an indexable robots directive on a production deploy", async () => {
     getProfileView.mockReturnValue(profileView());
-    getSiteUrl.mockReturnValue("https://hire-me-mcp-web.vercel.app");
+    getSiteUrl.mockReturnValue("https://www.garusis.dev");
     getRobotsIndexable.mockReturnValue(true);
     const { generateMetadata } = await import("./layout.js");
 

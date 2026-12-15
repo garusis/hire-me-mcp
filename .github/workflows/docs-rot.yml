@@ -41,7 +41,7 @@ concurrency:
 # from. Only the non-`pull_request` steps read it — on a PR every check
 # runs against that PR's own resolved preview deployment.
 env:
-  PRODUCTION_TARGET_URL: https://hire-me-mcp-web.vercel.app
+  PRODUCTION_TARGET_URL: https://www.garusis.dev
 
 jobs:
   docs-rot-snippets:

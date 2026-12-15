@@ -5,7 +5,7 @@ import { renderMcpServersJson } from "./mcp-json";
 const METADATA = buildConnectionMetadata({
   serverName: "hire-me-mcp",
   description: "A public MCP server over career data.",
-  endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+  endpointUrl: "https://www.garusis.dev/api/mcp",
   tools: [
     { name: "ping", description: "Connectivity check.", examplePrompt: "Ping the server." },
     {
@@ -30,9 +30,7 @@ describe("renderMcpServersJson", () => {
     const parsed = JSON.parse(renderMcpServersJson(METADATA)) as {
       mcpServers: Record<string, { url: string }>;
     };
-    expect(parsed.mcpServers["hire-me-mcp"]?.url).toBe(
-      "https://hire-me-mcp-web.vercel.app/api/mcp",
-    );
+    expect(parsed.mcpServers["hire-me-mcp"]?.url).toBe("https://www.garusis.dev/api/mcp");
   });
 
   it("keys the server entry by the metadata's serverName, not a hardcoded literal", () => {

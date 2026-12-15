@@ -280,7 +280,7 @@ Two distinct unavailable states, both fail open:
 pnpm --filter @hire-me-mcp/web test -- lib/mcp/rate-limit
 
 # Bounded live production probe (respects the real budget — do not loop this)
-curl -s -D - -o /dev/null -X POST https://hire-me-mcp-web.vercel.app/api/mcp \
+curl -s -D - -o /dev/null -X POST https://www.garusis.dev/api/mcp \
   -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
   --data '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
   | grep -i ratelimit

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeDocsMcpRegions, computeReadmeRegions } from "./generate-connect";
 
-const ENDPOINT_URL = "https://hire-me-mcp-web.vercel.app/api/mcp";
+const ENDPOINT_URL = "https://www.garusis.dev/api/mcp";
 
 describe("computeDocsMcpRegions (#17 — docs/mcp.md generated regions)", () => {
   it("produces one region per marked section docs/mcp.md defines", () => {

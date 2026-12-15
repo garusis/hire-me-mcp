@@ -1,7 +1,7 @@
 # #78 launch collateral — vhs (https://github.com/charmbracelet/vhs) tape.
 #
 # Records a REAL MCP session: scripts/demo/mcp-session-demo.mjs connects to
-# the LIVE production endpoint (https://hire-me-mcp-web.vercel.app/api/mcp)
+# the LIVE production endpoint (https://www.garusis.dev/api/mcp)
 # and prints the actual JSON-RPC responses. Nothing here is staged output —
 # regenerate the GIF any time with:
 #

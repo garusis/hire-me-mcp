@@ -54,7 +54,7 @@ import { searchCareerTool } from "../mcp/tools/search-career";
 import { searchProjectsTool } from "../mcp/tools/search-projects";
 
 export interface LlmsRenderInput {
-  /** The site's own absolute origin, e.g. `https://hire-me-mcp-web.vercel.app`. */
+  /** The site's own absolute origin, e.g. `https://www.garusis.dev`. */
   siteUrl: string;
   /** The absolute public MCP endpoint URL. */
   endpointUrl: string;

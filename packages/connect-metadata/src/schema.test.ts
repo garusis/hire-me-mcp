@@ -10,7 +10,7 @@ const VALID_TOOL = {
 const VALID_METADATA = {
   serverName: "hire-me-mcp",
   description: "A public MCP server over Marcos Alvarez's career data.",
-  endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+  endpointUrl: "https://www.garusis.dev/api/mcp",
   transport: "streamable-http",
   auth: "none",
   tools: [VALID_TOOL],

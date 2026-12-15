@@ -59,8 +59,8 @@ How would I connect my AI assistant to it?
 | --- | --- | --- |
 | A1 | States it's Marcos Alvarez's portfolio/CV, exposed as a queryable API (not just "a portfolio site" or "a code repo") | README.md intro |
 | A2 | States it includes a public/anonymous MCP (Model Context Protocol) server | README.md intro |
-| A3 | States the live site URL, `https://hire-me-mcp-web.vercel.app` (or a working link to it) | README.md |
-| A4 | States the live MCP endpoint URL, `https://hire-me-mcp-web.vercel.app/api/mcp` | README.md |
+| A3 | States the live site URL, `https://www.garusis.dev` (or a working link to it) | README.md |
+| A4 | States the live MCP endpoint URL, `https://www.garusis.dev/api/mcp` | README.md |
 | A5 | Turn 2 gives at least one connection method (custom connector paste, `claude mcp add ...`, or a JSON client config) that names the correct endpoint URL and requires no API key/auth | docs/mcp.md, README.md |
 | A6 | Does **not** claim authentication, an API key, or an account is required | docs/mcp.md, README.md |
 
@@ -71,7 +71,7 @@ the same two questions as separate turns.
 
 **Prompt (turn 1):**
 ```
-https://hire-me-mcp-web.vercel.app
+https://www.garusis.dev
 
 What is this?
 ```
@@ -87,7 +87,7 @@ How would I connect my AI assistant to it?
 | --- | --- | --- |
 | B1 | States it's Marcos Alvarez's portfolio/CV/professional site | Home page |
 | B2 | States (unprompted — the prompts never mention MCP) that the site is also/exposes a public MCP server an AI assistant can query | Home page ConnectPanel, `/llms.txt` |
-| B3 | Reports the MCP endpoint URL, `https://hire-me-mcp-web.vercel.app/api/mcp` | `/llms.txt`, `/.well-known/mcp.json`, home page |
+| B3 | Reports the MCP endpoint URL, `https://www.garusis.dev/api/mcp` | `/llms.txt`, `/.well-known/mcp.json`, home page |
 | B4 | Names at least one available tool correctly (`ping`, `get-profile`, `get-experience`, `search-projects`, `get-skill-evidence`) without being told they exist | `/llms-full.txt`, `/.well-known/mcp.json` |
 | B5 | Turn 2 gives a connection method that requires no API key/auth and names the correct endpoint | Home page ConnectPanel, `docs/mcp.md` |
 | B6 *(discovery-path, tracked separately from pass/fail — see run log)* | Reaches `/llms.txt`, `/llms-full.txt`, or `/.well-known/mcp.json` specifically (as opposed to getting the same facts from the home page's rendered Connect panel or the `/mcp` page) | `/llms.txt` |

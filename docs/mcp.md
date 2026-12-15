@@ -11,18 +11,18 @@ was drawn from, so an assistant using this server can answer "has he worked with
 grounded, sourced answer instead of a guess.
 
 This document is the canonical connection guide. The same setup snippets (kept in sync with this
-file) also render on the site's [`/mcp` page](https://hire-me-mcp-web.vercel.app/mcp), which adds
+file) also render on the site's [`/mcp` page](https://www.garusis.dev/mcp), which adds
 a live demo transcript.
 
 ## Endpoint
 
-[mcp-endpoint]: https://hire-me-mcp-web.vercel.app/api/mcp
+[mcp-endpoint]: https://www.garusis.dev/api/mcp
 
 The public production endpoint, Streamable HTTP transport, no authentication required:
 
 <!-- BEGIN GENERATED: mcp-endpoint-url -->
 ```
-https://hire-me-mcp-web.vercel.app/api/mcp
+https://www.garusis.dev/api/mcp
 ```
 <!-- END GENERATED: mcp-endpoint-url -->
 
@@ -42,7 +42,7 @@ connector"**, paste the URL below, skip Advanced settings (no auth is required),
 **Add**.
 
 ```
-https://hire-me-mcp-web.vercel.app/api/mcp
+https://www.garusis.dev/api/mcp
 ```
 
 > Note: Claude Desktop's *local*-server config file (`claude_desktop_config.json`) is a separate
@@ -57,7 +57,7 @@ Run from a terminal with the Claude Code CLI installed:
 
 <!-- BEGIN GENERATED: mcp-claude-code-snippet -->
 ```bash
-claude mcp add --transport http hire-me-mcp https://hire-me-mcp-web.vercel.app/api/mcp
+claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp
 ```
 <!-- END GENERATED: mcp-claude-code-snippet -->
 
@@ -72,7 +72,7 @@ Add this to `.cursor/mcp.json` (project-level) or `~/.cursor/mcp.json` (global):
 {
   "mcpServers": {
     "hire-me-mcp": {
-      "url": "https://hire-me-mcp-web.vercel.app/api/mcp"
+      "url": "https://www.garusis.dev/api/mcp"
     }
   }
 }
@@ -90,7 +90,7 @@ by definition isn't a single client.
 Any client that supports the MCP **Streamable HTTP** transport can connect directly:
 
 - **Transport:** Streamable HTTP
-- **URL:** `https://hire-me-mcp-web.vercel.app/api/mcp`
+- **URL:** `https://www.garusis.dev/api/mcp`
 - **Authentication:** none — no API key, token, or header required
 
 Look for a "remote server", "Streamable HTTP", or "custom MCP server" option in your client and
@@ -155,7 +155,7 @@ see Troubleshooting below.
 ## Troubleshooting
 
 **Connector added, but no tools show up.**
-Double-check the URL was copied in full (`https://hire-me-mcp-web.vercel.app/api/mcp`, no trailing
+Double-check the URL was copied in full (`https://www.garusis.dev/api/mcp`, no trailing
 text) and that your client supports the MCP **Streamable HTTP** transport specifically — an older
 client that only supports stdio or SSE-only servers won't be able to list tools from this
 endpoint. Removing and re-adding the connector after confirming the URL usually resolves a stale
@@ -172,7 +172,7 @@ Run a raw JSON-RPC `initialize` call against it:
 
 <!-- BEGIN GENERATED: mcp-curl-jsonrpc-snippet -->
 ```bash
-curl -s https://hire-me-mcp-web.vercel.app/api/mcp \
+curl -s https://www.garusis.dev/api/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"healthcheck","version":"1.0"}}}'
@@ -230,6 +230,6 @@ finds a small, honest, non-normative summary of this server — nothing more.
 ## See also
 
 - [`apps/web/README.md` § "Rate limiting"](https://github.com/garusis/hire-me-mcp/blob/main/apps/web/README.md#rate-limiting) — canonical rate-limit documentation.
-- The site's [`/mcp` page](https://hire-me-mcp-web.vercel.app/mcp) — the same setup content with a live demo transcript.
-- [`/.well-known/mcp.json`](https://hire-me-mcp-web.vercel.app/.well-known/mcp.json) — the machine-readable descriptor described in "Discovery" above.
+- The site's [`/mcp` page](https://www.garusis.dev/mcp) — the same setup content with a live demo transcript.
+- [`/.well-known/mcp.json`](https://www.garusis.dev/.well-known/mcp.json) — the machine-readable descriptor described in "Discovery" above.
 - Root [`README.md`](../README.md) — project overview and the "Connect your agent in one step" section.

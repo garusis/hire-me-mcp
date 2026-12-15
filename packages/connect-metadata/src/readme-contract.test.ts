@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 const SRC_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SRC_DIR, "..", "..", "..");
 const README_PATH = resolve(REPO_ROOT, "README.md");
-const MCP_ENDPOINT_URL = "https://hire-me-mcp-web.vercel.app/api/mcp";
+const MCP_ENDPOINT_URL = "https://www.garusis.dev/api/mcp";
 
 function readReadme(): string {
   return readFileSync(README_PATH, "utf-8");
@@ -32,7 +32,7 @@ describe("README.md first screenful (#23 AC: what-this-is + live URLs within 20 
   it("states what the project is, the live site URL, and the live MCP endpoint URL within the first 20 lines", () => {
     const head = firstNLines(readReadme(), 20);
     expect(head).toMatch(/model context protocol|MCP server/i);
-    expect(head).toContain("https://hire-me-mcp-web.vercel.app");
+    expect(head).toContain("https://www.garusis.dev");
     expect(head).toContain(MCP_ENDPOINT_URL);
   });
 });

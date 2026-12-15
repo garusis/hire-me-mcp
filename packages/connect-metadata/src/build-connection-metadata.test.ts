@@ -20,12 +20,12 @@ describe("buildConnectionMetadata", () => {
     const metadata = buildConnectionMetadata({
       serverName: "hire-me-mcp",
       description: "A public MCP server over career data.",
-      endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+      endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: TOOLS,
     });
 
     expect(metadata.serverName).toBe("hire-me-mcp");
-    expect(metadata.endpointUrl).toBe("https://hire-me-mcp-web.vercel.app/api/mcp");
+    expect(metadata.endpointUrl).toBe("https://www.garusis.dev/api/mcp");
     expect(metadata.transport).toBe("streamable-http");
     expect(metadata.auth).toBe("none");
     expect(metadata.tools).toEqual(TOOLS);
@@ -43,7 +43,7 @@ describe("buildConnectionMetadata", () => {
     const metadata = buildConnectionMetadata({
       serverName: "hire-me-mcp",
       description: "A public MCP server over career data.",
-      endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+      endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: manyTools,
     });
 
@@ -56,7 +56,7 @@ describe("buildConnectionMetadata", () => {
     const metadata = buildConnectionMetadata({
       serverName: "hire-me-mcp",
       description: "A public MCP server over career data.",
-      endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+      endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: TOOLS,
       examplePrompts: explicit,
     });
@@ -69,7 +69,7 @@ describe("buildConnectionMetadata", () => {
       buildConnectionMetadata({
         serverName: "hire-me-mcp",
         description: "A public MCP server over career data.",
-        endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+        endpointUrl: "https://www.garusis.dev/api/mcp",
         tools: [],
       }),
     ).toThrow();

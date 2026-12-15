@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDeepLinksForClient } from "./client-deep-links.js";
 
-const ENDPOINT_URL = "https://hire-me-mcp-web.vercel.app/api/mcp";
+const ENDPOINT_URL = "https://www.garusis.dev/api/mcp";
 const SERVER_NAME = "hire-me-mcp";
 
 /**

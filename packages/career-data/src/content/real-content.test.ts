@@ -261,8 +261,8 @@ describe("skills, gaps and projects content (#50)", () => {
         const flagship = dataset.projects.find((project) => project.id === "hire-me-mcp");
         const urls = flagship?.links.map((link) => link.url) ?? [];
         expect(urls).toContain("https://github.com/garusis/hire-me-mcp");
-        expect(urls).toContain("https://hire-me-mcp-web.vercel.app");
-        expect(urls).toContain("https://hire-me-mcp-web.vercel.app/api/mcp");
+        expect(urls).toContain("https://www.garusis.dev");
+        expect(urls).toContain("https://www.garusis.dev/api/mcp");
       });
 
       it("hire-me-mcp documents its coding, testing and AI patterns in the body", () => {

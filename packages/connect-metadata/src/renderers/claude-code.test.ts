@@ -5,7 +5,7 @@ import { renderClaudeCodeSnippet } from "./claude-code";
 const METADATA = buildConnectionMetadata({
   serverName: "hire-me-mcp",
   description: "A public MCP server over career data.",
-  endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+  endpointUrl: "https://www.garusis.dev/api/mcp",
   tools: [
     { name: "ping", description: "Connectivity check.", examplePrompt: "Ping the server." },
     {
@@ -31,7 +31,7 @@ describe("renderClaudeCodeSnippet", () => {
   it("embeds the server name and endpoint URL from metadata, not a hardcoded literal", () => {
     const snippet = renderClaudeCodeSnippet(METADATA);
     expect(snippet).toBe(
-      "claude mcp add --transport http hire-me-mcp https://hire-me-mcp-web.vercel.app/api/mcp",
+      "claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp",
     );
   });
 
@@ -45,6 +45,6 @@ describe("renderClaudeCodeSnippet", () => {
     expect(renderClaudeCodeSnippet(other)).toContain(
       "https://a-different-deploy.vercel.app/api/mcp",
     );
-    expect(renderClaudeCodeSnippet(other)).not.toContain("hire-me-mcp-web.vercel.app");
+    expect(renderClaudeCodeSnippet(other)).not.toContain("www.garusis.dev");
   });
 });

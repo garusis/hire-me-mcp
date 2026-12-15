@@ -4,7 +4,7 @@
 deployment. The BFF, the public MCP endpoint (`mcp-handler`), and the embedded Mastra chat agent
 all ship inside this same Next.js app.
 
-**Live URL:** <https://hire-me-mcp-web.vercel.app> — production, deployed from `main`.
+**Live URL:** <https://www.garusis.dev> — production, deployed from `main`.
 
 ## Project settings (reproduce by hand in the Vercel dashboard)
 
@@ -28,6 +28,7 @@ wrong both return 404, never 401, so nothing about the route leaks).
 | Setting | Value |
 | --- | --- |
 | Vercel project | `hire-me-mcp-web`, personal Hobby account `marcos-javier-alvarez-maestres-projects` (**not** the House Numbers team — see note below) |
+| Production domain | `www.garusis.dev` |
 | Framework Preset | Next.js |
 | Root Directory | `apps/web` |
 | Install Command | default (Vercel detects `pnpm-workspace.yaml` + the root `packageManager` field via corepack and runs `pnpm install --frozen-lockfile` at the workspace root) |
@@ -59,7 +60,7 @@ production page renders values that only exist if `@hire-me-mcp/core` and `@hire
 were actually built and bundled in —
 
 ```bash
-curl -s https://hire-me-mcp-web.vercel.app/ | grep -o 'Domain package:.*package'
+curl -s https://www.garusis.dev/ | grep -o 'Domain package:.*package'
 ```
 
 ## Environment variables
@@ -109,7 +110,7 @@ Connected and live. The Vercel project (`hire-me-mcp-web`, personal Hobby accoun
 `garusis/hire-me-mcp` with Production Branch `main`.
 
 - **Production:** `main`'s latest commit is deployed; `curl -s -o /dev/null -w '%{http_code}'
-  https://hire-me-mcp-web.vercel.app/` returns `200`.
+  https://www.garusis.dev/` returns `200`.
 - **Preview:** confirmed working — a pull request produces its own Vercel preview deployment,
   visible via `gh api repos/garusis/hire-me-mcp/deployments` and the deployment's own check on the
   PR. Consistent with Standard Protection being on for Preview, the preview URL 302s to

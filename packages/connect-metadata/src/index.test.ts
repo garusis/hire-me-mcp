@@ -19,7 +19,7 @@ describe("package barrel (./index.ts)", () => {
     const metadata = buildConnectionMetadata({
       serverName: "hire-me-mcp",
       description: "A public MCP server over career data.",
-      endpointUrl: "https://hire-me-mcp-web.vercel.app/api/mcp",
+      endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: [
         { name: "ping", description: "Connectivity check.", examplePrompt: "Ping the server." },
         {

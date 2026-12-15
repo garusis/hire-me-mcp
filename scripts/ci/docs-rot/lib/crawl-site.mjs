@@ -47,7 +47,7 @@ async function visitPage(path, { baseUrl, headers, links, visited, queue, maxPag
 }
 
 /**
- * @param {string} baseUrl - the target deployment's origin, e.g. `https://hire-me-mcp-web.vercel.app`.
+ * @param {string} baseUrl - the target deployment's origin, e.g. `https://www.garusis.dev`.
  * @param {{ headers?: Record<string,string>, maxPages?: number }} [options]
  * @returns {Promise<{ pages: string[], links: Set<string> }>} every crawled same-origin page path, and every link (any origin) found across them.
  */

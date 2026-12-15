@@ -10,7 +10,7 @@ pyramid against a live production deployment.
 ## The one command
 
 ```bash
-pnpm certify:production                 # certifies https://hire-me-mcp-web.vercel.app
+pnpm certify:production                 # certifies https://www.garusis.dev
 BASE_URL=<origin> pnpm certify:production   # certifies another deployment
 ```
 
