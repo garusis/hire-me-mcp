@@ -3,9 +3,10 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, assert, beforeAll, describe, expect, it, vi } from "vitest";
 import { EXPECTED_TOOL_NAMES } from "../../../lib/mcp/tool-names";
 import packageJson from "../../../package.json" with { type: "json" };
+import { getCareerDataRepository } from "../../../src/lib/content/repository";
 import { GET, POST } from "./route";
 
 /**
@@ -232,6 +233,55 @@ describe("MCP endpoint (app/api/mcp/route.ts)", () => {
     await client.close();
   });
 
+  it("returns the same current role and citations by employer, status and each individual AI tag", async () => {
+    const id = "dark-matter-technologies-2026-principal-engineer";
+    const role = getCareerDataRepository()
+      .getDataset()
+      .experience.find((entry) => entry.id === id);
+    assert(role);
+    const client = new Client({ name: "test-client", version: "0.0.0" });
+    await client.connect(new StreamableHTTPClientTransport(new URL(baseUrl)));
+    const citation = {
+      entityType: "experience",
+      entityId: id,
+      url: expect.stringContaining(`/experience#${id}`),
+    };
+    try {
+      for (const filter of [
+        { company: role.company },
+        { status: "current" },
+        ...role.tech.map((tag) => ({ tech: [tag] })),
+      ]) {
+        const result = await client.callTool({ name: "get-experience", arguments: filter });
+        expect(result.structuredContent).toMatchObject({
+          data: expect.arrayContaining([role]),
+          citations: expect.arrayContaining([expect.objectContaining(citation)]),
+        });
+      }
+      for (const [term, fragment] of [
+        ["AI Agents", "highlights.4"],
+        ["LLMs", "highlights.3"],
+        ["LLM Evaluation", "highlights.2"],
+      ]) {
+        const result = await client.callTool({ name: "get-skill-evidence", arguments: { term } });
+        expect(result.structuredContent).toMatchObject({
+          data: {
+            kind: "claimed",
+            evidence: expect.arrayContaining([
+              expect.objectContaining({ entityId: id, fragment }),
+              expect.objectContaining({
+                entityId: "house-numbers-2022-senior-full-stack-engineer",
+              }),
+            ]),
+          },
+          citations: expect.arrayContaining([expect.objectContaining({ ...citation, fragment })]),
+        });
+      }
+    } finally {
+      await client.close();
+    }
+  });
+
   it("calls get-cv-presentation over streamable HTTP and gets the general variant by default, with ids and citations (#315)", async () => {
     const client = new Client({ name: "test-client", version: "0.0.0" });
     const transport = new StreamableHTTPClientTransport(new URL(baseUrl));
@@ -244,7 +294,7 @@ describe("MCP endpoint (app/api/mcp/route.ts)", () => {
       data: {
         variant: string;
         headline: string;
-        experience: Array<{ id: string; bullets: string[] }>;
+        experience: Array<{ id: string; bullets: string[]; summary?: string }>;
       };
       citations: Array<{ entityType: string; entityId: string; url: string }>;
     };
@@ -252,6 +302,40 @@ describe("MCP endpoint (app/api/mcp/route.ts)", () => {
     expect(structuredContent.data.headline.length).toBeGreaterThan(0);
     expect(structuredContent.data.experience.length).toBeGreaterThan(0);
     expect(structuredContent.data.experience[0]?.id.length).toBeGreaterThan(0);
+    const id = "dark-matter-technologies-2026-principal-engineer";
+    const role = getCareerDataRepository()
+      .getDataset()
+      .experience.find((entry) => entry.id === id);
+    assert(role);
+    expect(role.highlights).toHaveLength(5);
+    expect(structuredContent.data.experience.filter((entry) => entry.id === id)).toEqual([
+      {
+        id,
+        company: "Dark Matter Technologies",
+        role: "Principal Engineer",
+        startDate: "2026-11",
+        displayLine: "Principal Engineer, Dark Matter Technologies (Nov 2026 – Present)",
+        summary: role.summary,
+        bullets: role.highlights,
+        tech: ["AI Agents", "LLMs", "LLM Evaluation"],
+      },
+    ]);
+    const cvTool = (await client.listTools()).tools.find(
+      (tool) => tool.name === "get-cv-presentation",
+    );
+    expect(cvTool?.outputSchema).toHaveProperty(
+      "properties.data.properties.experience.items.properties.summary.type",
+      "string",
+    );
+    expect(structuredContent.citations.filter((citation) => citation.entityId === id)).toEqual(
+      ["summary", "bullets"].map((fragment) =>
+        expect.objectContaining({
+          entityType: "experience",
+          fragment,
+          url: expect.stringContaining(`/experience#${id}`),
+        }),
+      ),
+    );
     expect(structuredContent.citations.length).toBeGreaterThan(0);
     for (const citation of structuredContent.citations) {
       expect(citation.url.length).toBeGreaterThan(0);

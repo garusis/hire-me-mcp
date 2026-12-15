@@ -55,6 +55,15 @@ describe("cvVariantSchema", () => {
 });
 
 describe("cvOverridesSchema", () => {
+  it("retains a role's opt-in to its full canonical description", () => {
+    const role = {
+      id: "fixture-role",
+      showFullRole: true,
+      techDisplayNames: { "fixture-skill": "Short name" },
+    };
+    expect(cvOverridesSchema.parse({ ...VALID, experience: [role] }).experience).toEqual([role]);
+  });
+
   it("parses a fully-authored overlay", () => {
     expect(cvOverridesSchema.parse(VALID)).toEqual(VALID);
   });

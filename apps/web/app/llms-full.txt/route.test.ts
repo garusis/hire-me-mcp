@@ -11,6 +11,21 @@ const { getSiteUrl, getMcpEndpointUrl } = vi.hoisted(() => ({
 vi.mock("../../src/lib/config/site-url", () => ({ getSiteUrl, getMcpEndpointUrl }));
 
 describe("GET /llms-full.txt", () => {
+  it("publishes the current experience summary verbatim", async () => {
+    const real = await vi.importActual<typeof import("../../lib/llms/generate-llms")>(
+      "../../lib/llms/generate-llms",
+    );
+    renderLlmsFullTxt.mockImplementation(real.renderLlmsFullTxt);
+    getSiteUrl.mockReturnValue("https://stub-deploy.example.com");
+    getMcpEndpointUrl.mockReturnValue("https://stub-deploy.example.com/api/mcp");
+    const { GET } = await import("./route.js");
+    const current = createContentCareerDataRepository()
+      .getDataset()
+      .experience.find((entry) => entry.endDate === undefined);
+    if (!current) throw new Error("Missing current role");
+    expect(await (await GET()).text()).toContain(current.summary);
+  });
+
   it("returns 200 with a text/plain; charset=utf-8 content type", async () => {
     getSiteUrl.mockReturnValue("https://stub-deploy.example.com");
     getMcpEndpointUrl.mockReturnValue("https://stub-deploy.example.com/api/mcp");

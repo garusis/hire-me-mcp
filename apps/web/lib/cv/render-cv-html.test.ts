@@ -1,5 +1,6 @@
 import { createContentCareerDataRepository } from "@hire-me-mcp/core";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
+import { GET } from "../../app/cv/print/route";
 import type { CvView } from "../../src/lib/content/cv";
 import { getCvView } from "../../src/lib/content/cv";
 import { renderCvHtml } from "./render-cv-html";
@@ -98,6 +99,29 @@ const REAL_CAREER_STRINGS = [
 ];
 
 describe("renderCvHtml", () => {
+  it("prints the real Dark Matter summary and all five highlights in order, once, without stories", async () => {
+    const role = createContentCareerDataRepository()
+      .getDataset()
+      .experience.find((entry) => entry.id === "dark-matter-technologies-2026-principal-engineer");
+    assert(role);
+    expect(role.highlights).toHaveLength(5);
+    const response = await GET(new Request("https://example.test/cv/print"));
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    const first = doc.querySelector(".entry");
+    expect(first?.querySelector(".role")?.textContent).toBe(
+      "Dark Matter Technologies — Principal Engineer · Nov 2026 – Present",
+    );
+    expect(doc.querySelectorAll(".role-summary")).toHaveLength(1);
+    expect(first?.querySelector(".role-summary")?.textContent).toBe(role.summary);
+    expect(Array.from(first?.querySelectorAll("li") ?? [], (li) => li.textContent)).toEqual(
+      role.highlights,
+    );
+    expect(first?.querySelector(".tech")?.textContent).toBe(
+      "Tech: AI Agents, LLMs, LLM Evaluation.",
+    );
+    expect(doc.querySelector(".role-stories")).toBeNull();
+  });
+
   it("renders a full, self-contained HTML document", () => {
     const html = renderCvHtml(FIXTURE_VIEW, FIXTURE_OPTIONS);
     expect(html).toContain("<!doctype html>");
@@ -536,7 +560,7 @@ describe("renderCvHtml full mode (#309 stage 1)", () => {
 
   it("renders the real CV view built with includeSummary/includeStories: every real story's title/situation/task/actions/results appears (reflection is deliberately not part of CvStoryView, so it's excluded here too)", () => {
     // #309 stage 1's "everything on the table" full projection also
-    // disables the CV-only overlay (overrides: undefined): a compact-line
+    // disables all CV overrides except role-specific tag labels: a compact-line
     // role would otherwise collapse out of the "Experience" section and
     // take its attached stories with it, defeating the whole point of the
     // unfiltered dump this stage produces for the Stage 2 reviewer.
@@ -544,9 +568,10 @@ describe("renderCvHtml full mode (#309 stage 1)", () => {
       maxHighlightsPerRole: Number.POSITIVE_INFINITY,
       includeSummary: true,
       includeStories: true,
-      overrides: undefined,
+      overrides: "techDisplayNamesOnly",
     });
     const html = renderCvHtml(fullView, FIXTURE_OPTIONS);
+    expect(fullView.experience[0]?.tech).toEqual(["AI Agents", "LLMs", "LLM Evaluation"]);
     const normalized = ` ${normalizeStoryProse(decodeEscapedHtml(html))} `;
     const needles = realStoryNeedlesExcludingReflection();
     expect(needles.length).toBeGreaterThan(0);

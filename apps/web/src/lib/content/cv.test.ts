@@ -6,7 +6,7 @@ import {
   createInMemoryCareerDataRepository,
   emptyCareerDataset,
 } from "@hire-me-mcp/core";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { getCvView } from "./cv";
 
 // #315: the overlay merge now lives in `@hire-me-mcp/core`'s
@@ -697,6 +697,23 @@ function realStoryTitles(): string[] {
 }
 
 describe("getCvView never leaks real story content (#296)", () => {
+  it("carries the full Dark Matter role through the default view at the stable download URL", () => {
+    const repository = createContentCareerDataRepository();
+    const role = repository
+      .getDataset()
+      .experience.find((entry) => entry.id === "dark-matter-technologies-2026-principal-engineer");
+    assert(role);
+    const view = getCvView(repository);
+    expect(view.filename).toBe("marcos-javier-alvarez-cv.pdf");
+    expect(view.experience[0]).toMatchObject({
+      company: role.company,
+      summary: role.summary,
+      highlights: role.highlights,
+      tech: ["AI Agents", "LLMs", "LLM Evaluation"],
+    });
+    expect(view.experience.slice(1).every((item) => item.summary === undefined)).toBe(true);
+  });
+
   it("the real CV view contains no story sentence or title from the real dataset", () => {
     const view = getCvView(createContentCareerDataRepository());
     const normalized = ` ${normalizeStoryProse(JSON.stringify(view))} `;

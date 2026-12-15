@@ -24,7 +24,7 @@
  * `CV_MODE=full` (#309 stage 1) switches `getCvView()` to the
  * "everything on the table" projection — every highlight, every role
  * summary, and every attached behavioral story, uncapped, with the #309
- * stage 3 CV-only overlay (`cv-overrides.json`) disabled so a
+ * stage 3 CV-only overlay disabled except for role-specific tech labels so a
  * compact-line role can't collapse out of the dump and take its stories
  * with it — for the recruiter-advisor review this issue's Stage 2 runs
  * over. It still writes the same `public/cv/<filename>.pdf` (the
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
         maxHighlightsPerRole: Number.POSITIVE_INFINITY,
         includeSummary: true,
         includeStories: true,
-        overrides: undefined,
+        overrides: "techDisplayNamesOnly",
       })
     : getCvView(undefined, { variant });
   const html = renderCvHtml(view, {

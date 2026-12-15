@@ -222,7 +222,30 @@
     "experienceId": "dark-matter-technologies-2026-principal-engineer",
     "field": "highlights.0",
     "classification": "role-context",
-    "action": "keep",
-    "note": "Factual join statement; no story attached."
+    "action": "keep"
+  },
+  {
+    "experienceId": "dark-matter-technologies-2026-principal-engineer",
+    "field": "highlights.1",
+    "classification": "role-context",
+    "action": "keep"
+  },
+  {
+    "experienceId": "dark-matter-technologies-2026-principal-engineer",
+    "field": "highlights.2",
+    "classification": "role-context",
+    "action": "keep"
+  },
+  {
+    "experienceId": "dark-matter-technologies-2026-principal-engineer",
+    "field": "highlights.3",
+    "classification": "role-context",
+    "action": "keep"
+  },
+  {
+    "experienceId": "dark-matter-technologies-2026-principal-engineer",
+    "field": "highlights.4",
+    "classification": "role-context",
+    "action": "keep"
   }
 ]

@@ -461,13 +461,19 @@
         "entityType": "project",
         "entityId": "document-extraction-pipeline",
         "label": "AI Document Extraction Proof of Concept"
+      },
+      {
+        "entityType": "experience",
+        "entityId": "dark-matter-technologies-2026-principal-engineer",
+        "label": "Principal Engineer, Dark Matter Technologies",
+        "fragment": "highlights.3"
       }
     ]
   },
   {
     "id": "llm-evaluation",
     "name": "LLM Evaluation (human-graded, LLM-as-judge)",
-    "aliases": ["llm evals", "model evals", "eval harnesses"],
+    "aliases": ["LLM Evaluation", "llm evals", "model evals", "eval harnesses"],
     "category": "ai-ml",
     "proficiency": "proficient",
     "evidence": [
@@ -481,6 +487,12 @@
         "entityType": "recommendation",
         "entityId": "recommendation-andre-treib-2026",
         "label": "Andr\u00e9 Treib recommendation"
+      },
+      {
+        "entityType": "experience",
+        "entityId": "dark-matter-technologies-2026-principal-engineer",
+        "label": "Principal Engineer, Dark Matter Technologies",
+        "fragment": "highlights.2"
       }
     ]
   },
@@ -501,6 +513,12 @@
         "entityType": "project",
         "entityId": "cowork",
         "label": "cowork (open-source AI-agent orchestration CLI)"
+      },
+      {
+        "entityType": "experience",
+        "entityId": "dark-matter-technologies-2026-principal-engineer",
+        "label": "Principal Engineer, Dark Matter Technologies",
+        "fragment": "highlights.4"
       }
     ]
   },

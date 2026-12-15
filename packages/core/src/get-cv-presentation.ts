@@ -99,6 +99,9 @@ export function getCvPresentation(
   );
 
   const experience: CvPresentationExperienceEntry[] = presentation.experience.map((item) => {
+    if (item.summary !== undefined) {
+      citations.push(buildCitation(repository, "experience", item.id, { fragment: "summary" }));
+    }
     citations.push(
       buildCitation(repository, "experience", item.id, {
         fragment: fragmentFor("bullets", item.bulletsSource),

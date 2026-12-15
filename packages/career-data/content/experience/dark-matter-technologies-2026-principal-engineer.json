@@ -3,9 +3,13 @@
   "company": "Dark Matter Technologies",
   "role": "Principal Engineer",
   "startDate": "2026-11",
-  "summary": "Joined when Dark Matter acquired the House Numbers platform and team. Working on AI tooling for the Empower loan origination and point-of-sale products.",
+  "summary": "Joined Dark Matter’s AI team following its acquisition of the House Numbers AI agent platform. My work focuses on evaluating and integrating AI capabilities into enterprise mortgage lending software, helping product and engineering leaders make informed decisions about what to build and how to build it.",
   "highlights": [
-    "Joined with the House Numbers engineering team after Dark Matter acquired its AI agent platform and IP in October 2026."
+    "Lead cross-team technical investigations into AI assistants for borrowers and loan officers. Review existing code and architecture, challenge technical assumptions, and present findings and recommendations to product and engineering leadership.",
+    "Work directly with existing codebases and AI prototypes to validate integration approaches, assess architectural constraints, and determine what it would take to bring experimental capabilities into enterprise applications.",
+    "Develop evaluation strategies for AI systems, defining measurable acceptance criteria, baselines, and reference cases. Review how other teams assess AI quality and identify gaps in their evaluation methods.",
+    "Author and maintain the AI team’s engineering guides on sensitive data handling in LLM applications and model risk management in regulated financial environments.",
+    "Advise engineering teams on AI document extraction, leading technical sessions on evaluation methodology, complex document processing, and the requirements of downstream AI agents."
   ],
-  "tech": []
+  "tech": ["ai-agents", "llms", "llm-evaluation"]
 }

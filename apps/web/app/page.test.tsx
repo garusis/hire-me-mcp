@@ -261,6 +261,21 @@ describe("Home", () => {
   });
 
   describe("highlights — experience", () => {
+    it("links the current summary to the same role on the experience page", async () => {
+      const real = await vi.importActual<typeof import("../src/lib/content")>("../src/lib/content");
+      const experience = real.getExperienceListView();
+      const current = experience.items.find(({ entry }) => entry.endDate === undefined);
+      if (!current) throw new Error("Missing current role");
+      getExperienceListView.mockReturnValue(experience);
+      render(await Home());
+      const card = screen.getByText(current.entry.summary).closest("article");
+      if (!card) throw new Error("Missing current role card");
+      expect(within(card).getByRole("link")).toHaveAttribute(
+        "href",
+        `/experience#${current.entry.id}`,
+      );
+    });
+
     it("renders experience highlights in the order the content layer returns them", async () => {
       render(await Home());
 

@@ -49,6 +49,10 @@ const cvProfileOverrideSchema = z.object({
  */
 const cvExperienceOverrideSchema = z.object({
   id: idSchema,
+  /** Show this role's canonical summary and uncapped highlights without copying them. */
+  showFullRole: z.boolean().optional(),
+  /** Limit each tech label to what this role supports, including in the full review. */
+  techDisplayNames: z.record(idSchema, z.string().min(1)).optional(),
   bullets: variantBulletsSchema.optional(),
   techAdditions: z.array(z.string().min(1)).optional(),
   /**
@@ -138,9 +142,8 @@ const cvSkillsOverrideSchema = z.object({
 /**
  * The whole CV-only overlay (#309 stage 3): everything a reader sees on
  * the generated PDF that isn't a straight pass-through of canonical text.
- * The MCP and the rest of the web app never read this file — only
- * `getCvView()` does — so it can be rewritten freely without touching
- * what the MCP or the site serve.
+ * The print view and MCP CV presentation share the same overlay. The
+ * canonical experience, skills and other records are unaffected.
  */
 export const cvOverridesSchema = z.object({
   profile: cvProfileOverrideSchema,

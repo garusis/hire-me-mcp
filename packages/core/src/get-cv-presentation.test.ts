@@ -113,6 +113,16 @@ const OVERRIDES: CvOverrides = {
 };
 
 describe("getCvPresentation", () => {
+  it("cites the canonical Dark Matter summary and bullets separately, even with a CV overlay", () => {
+    const result = getCvPresentation(createContentCareerDataRepository());
+    const citations = result.citations.filter(
+      (citation) =>
+        citation.entityType === "experience" &&
+        citation.entityId === "dark-matter-technologies-2026-principal-engineer",
+    );
+    expect(citations.map((citation) => citation.fragment)).toEqual(["summary", "bullets"]);
+  });
+
   it("throws when no profile has been authored", () => {
     const repository = createInMemoryCareerDataRepository(datasetWith({}));
     expect(() => getCvPresentation(repository, { overrides: EMPTY_OVERRIDES })).toThrow();
