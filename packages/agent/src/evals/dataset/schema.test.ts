@@ -360,6 +360,12 @@ describe("evalCaseSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("accepts the get-experience route for structured work-history questions", () => {
+    expect(
+      evalCaseSchema.safeParse({ ...validCase, expectedToolCall: "get-experience" }).success,
+    ).toBe(true);
+  });
+
   it("accepts a case with an expectedToolCall of 'deterministic-only' (#75 exact-fact case)", () => {
     const result = evalCaseSchema.safeParse({
       ...validCase,

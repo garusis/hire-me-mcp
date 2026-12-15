@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     # #295 integration correction: this single job runs the ENTIRE
     # pyramid — unit, db-integration, e2e-smoke, mcp-protocol,
-    # retrieval-eval, agent-evals (the same full 66-case run
+    # retrieval-eval, agent-evals (the same full 68-case run
     # agent-evals.yml itself budgets 60 minutes for, in isolation, per
     # that workflow's own timeout comment), production-scripted-chat-
     # refused, production-e2e, and production-chat-live/lighthouse — on
@@ -131,25 +131,10 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
-          # Keep in sync with agent-evals.yml — the committed full-dataset
-          # eval budget. The eval CLI's own defaults (60k tokens) predate
-          # the #75 dataset extension and only fit a partial run: dispatch
-          # run 32748181900 aborted at 63,585 tokens on the full 23-case
-          # dataset because these overrides weren't carried over. #295
-          # integration correction: these three values previously stayed
-          # at the pre-#295 25-case numbers even after agent-evals.yml
-          # raised its own default to the full 66-case dataset (28 base +
-          # 38 story-manifest cases, `EVAL_CASES.length` in
-          # `packages/agent/src/evals/dataset/cases.ts`) — a certification
-          # run claiming to certify the entire pyramid was silently
-          # exercising a 25-case subset of it. These stay verbatim equal to
-          # agent-evals.yml's own values; the guard in
-          # `scripts/ci/eval-budget-sync.test.mjs` fails loud if these two
-          # workflows ever drift apart again. #296 production-completion
-          # pass: EVAL_MAX_TOTAL_TOKENS is temporarily raised in lockstep
-          # with agent-evals.yml's own calibration probe — see that
-          # workflow's comment for why.
-          EVAL_MAX_CASES: "66"
+          # Certify all 30 base cases and the 38 locked behavioral cases.
+          # scripts/ci/eval-budget-sync.test.mjs checks these caps against
+          # agent-evals.yml. The CLI defaults only cover a local sample.
+          EVAL_MAX_CASES: "68"
           EVAL_MAX_TOTAL_TOKENS: "1500000"
           EVAL_MAX_COST_USD: "3"
         run: pnpm certify:production

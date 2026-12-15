@@ -1,3 +1,4 @@
+import { chunkCareerData } from "@hire-me-mcp/core";
 import type { SearchCareerResult } from "@hire-me-mcp/core/search-career";
 import {
   MAX_QUERY_LENGTH,
@@ -6,6 +7,7 @@ import {
   RELEVANCE_FLOOR,
 } from "@hire-me-mcp/core/search-career";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getCareerDataRepository } from "../../../src/lib/content/repository";
 import { createToolExecutor } from "../define-tool.js";
 import { getSearchCareer } from "../search-career-instance.js";
 import { searchCareerTool } from "./search-career.js";
@@ -190,6 +192,32 @@ describe("searchCareerTool", () => {
         url: "https://example.com/experience/acme",
       },
     ]);
+  });
+
+  it("links the indexed mortgage assistant investigation to its real experience card (#350)", async () => {
+    const id = "dark-matter-technologies-2026-principal-engineer";
+    const chunk = chunkCareerData(getCareerDataRepository().getDataset()).find(
+      (candidate) =>
+        candidate.sourceType === "experience" &&
+        candidate.sourceId === id &&
+        candidate.text.includes("AI assistants for borrowers and loan officers"),
+    );
+    if (!chunk) throw new Error("Missing indexed assistant investigation");
+    // Only ranking is stubbed here. The retrieval eval exercises ranking against a populated store.
+    const query =
+      "Where has Marcos assessed whether AI assistants could fit into mortgage software for borrowers and loan officers?";
+    fakeSearchCareer.mockResolvedValue(
+      fixtureResult({ query, results: [{ ...chunk, score: 0.8 }] }),
+    );
+    const result = await createToolExecutor(searchCareerTool)({ query, topK: 5 });
+    const url = expect.stringMatching(new RegExp(`/experience#${id}$`));
+    expect(result.structuredContent).toMatchObject({
+      data: {
+        found: true,
+        results: [{ sourceType: "experience", sourceId: id, text: chunk.text, citationUrl: url }],
+      },
+      citations: [{ entityType: "experience", entityId: id, url }],
+    });
   });
 
   it("falls back to the canonical site page as citationUrl for a hit whose citation has no external url (#247)", async () => {

@@ -275,6 +275,48 @@ const OVERRIDES: CvOverrides = {
 };
 
 describe("buildCvPresentation CV-only overrides and source tracking", () => {
+  it("keeps role-specific tech labels in the full review without filtering roles or replacing canonical highlights", () => {
+    const repository = createContentCareerDataRepository();
+    const view = buildCvPresentation(repository, {
+      maxHighlightsPerRole: Number.POSITIVE_INFINITY,
+      includeSummary: true,
+      includeStories: true,
+      overrides: "techDisplayNamesOnly",
+    });
+    expect(view.experience[0]?.tech).toEqual(["AI Agents", "LLMs", "LLM Evaluation"]);
+    for (const role of repository.getDataset().experience) {
+      const displayed = view.experience.find((item) => item.id === role.id);
+      expect(displayed).toMatchObject({ summary: role.summary, bullets: role.highlights });
+      expect(displayed?.compactLine).toBeUndefined();
+    }
+  });
+
+  it("keeps the complete canonical summary and highlights only for the opted-in role", () => {
+    const repository = createInMemoryCareerDataRepository(
+      datasetWith({ profile: PROFILE, experience: EXPERIENCE }),
+    );
+    const view = buildCvPresentation(repository, {
+      overrides: {
+        ...EMPTY_OVERRIDES,
+        experience: [
+          {
+            id: "fixture-role-old",
+            showFullRole: true,
+            techDisplayNames: { typescript: "TypeScript" },
+          },
+        ],
+      },
+    });
+    expect(view.experience[1]).toMatchObject({
+      summary: EXPERIENCE[0]?.summary,
+      bullets: EXPERIENCE[0]?.highlights,
+      bulletsSource: "canonical",
+      tech: ["TypeScript"],
+    });
+    expect(view.experience[0]).not.toHaveProperty("summary");
+    expect(view.experience[1]).not.toHaveProperty("stories");
+  });
+
   it("computes headline/summary from the overlay per variant with an overlay source", () => {
     const repository = createInMemoryCareerDataRepository(datasetWith({ profile: PROFILE }));
     const generalView = buildCvPresentation(repository, {

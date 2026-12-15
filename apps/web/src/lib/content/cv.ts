@@ -19,14 +19,9 @@
  */
 
 import "server-only";
-import type {
-  CvOverrides,
-  CvVariant,
-  EducationEntry,
-  Profile,
-  Project,
-} from "@hire-me-mcp/career-data";
+import type { CvVariant, EducationEntry, Profile, Project } from "@hire-me-mcp/career-data";
 import {
+  type BuildCvPresentationOptions,
   buildCvPresentation,
   type CareerDataRepository,
   type CvPresentationStoryView,
@@ -47,23 +42,21 @@ export type CvStoryView = CvPresentationStoryView;
 
 /**
  * One experience entry trimmed for the CV: authored company/role/dates plus
- * a capped highlight list. `summary` and `stories` are only populated when
- * {@link GetCvViewOptions.includeSummary}/`includeStories` are set (#309
- * stage 1's "full" projection) — the default (web) projection omits both,
- * exactly as before.
+ * the displayed highlights. A role can opt in to its complete summary
+ * and highlights. Behavioral stories are only included for full review.
  */
 export interface CvExperienceItemView {
   company: string;
   role: string;
   startDate: string;
   endDate: string | undefined;
-  /** The role's full authored summary. Present only when `includeSummary` is set. */
+  /** Canonical summary selected for this role or requested for every role. */
   summary?: string;
   /**
    * The role's highlights as shown on the CV: the overlay's per-variant
    * `bullets` (#309 stage 3) when `cv-overrides.json` has an entry for
    * this role, else the canonical `highlights` capped at
-   * {@link GetCvViewOptions.maxHighlightsPerRole}. Either way, this never
+   * {@link GetCvViewOptions.maxHighlightsPerRole} unless `showFullRole` is set. This never
    * changes the canonical `ExperienceEntry.highlights` — a bullet
    * replacement is CV-only wording.
    */
@@ -153,7 +146,7 @@ export interface GetCvViewOptions {
    * (#309 stage 1's "full" projection) to keep every authored highlight.
    */
   maxHighlightsPerRole?: number;
-  /** Includes each role's full authored summary. Defaults to false — the web CV doesn't show it today. */
+  /** Includes every role's summary. By default only opted-in roles show theirs. */
   includeSummary?: boolean;
   /**
    * Includes every behavioral story whose primary `experienceId` is the
@@ -172,7 +165,7 @@ export interface GetCvViewOptions {
    * Tests that need a specific, hermetic overlay (or no overlay at all)
    * should pass one explicitly.
    */
-  overrides?: CvOverrides;
+  overrides?: BuildCvPresentationOptions["overrides"];
 }
 
 /**

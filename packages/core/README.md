@@ -792,7 +792,7 @@ pnpm eval:retrieval   # runs the golden dataset against a populated store, write
 
 Requires `DATABASE_URL` and `GOOGLE_GENERATIVE_AI_API_KEY` (see `.env.example`), and a store
 already populated by `pnpm ingest` (#24) — this command only queries, it never ingests. Golden
-queries are embedded one at a time (66+ cases), also paced by `EMBED_MAX_TEXTS_PER_MINUTE` (#317,
+queries run in sequence, with unscoped and story-scoped searches paced by `EMBED_MAX_TEXTS_PER_MINUTE` (#317,
 default 80 — see `docs/development.md`'s "Ingestion pipeline" section) so a full eval run doesn't
 trip the free-tier per-minute limit either. Locally,
 the checked-in `.env`'s `GOOGLE_GENERATIVE_AI_API_KEY` is a known-invalid placeholder, so a real
@@ -818,17 +818,23 @@ retuned; source ids don't). Four categories, weighted toward the two semantic se
 - **`cross-cutting`** — a thematic question whose answer legitimately spans several source records
   (multiple skills, multiple experience entries, multiple projects).
 - **`absent-topic`** — a plausible recruiter question about something genuinely absent from the
-  corpus (e.g. blockchain, SAP, penetration testing). Requires `expectEmpty: true` and an empty
+  corpus (e.g. veterinary surgery). Requires `expectEmpty: true` and an empty
   `expectedSources` array (enforced by the schema); the runner passes these only when nothing comes
-  back at or above `absentTopicMinScore` (default `0.4`, `EVAL_RETRIEVAL_ABSENT_MIN_SCORE` env
+  back at or above `absentTopicMinScore` (default `0.644`, `EVAL_RETRIEVAL_ABSENT_MIN_SCORE` env
   override) — matching `searchCareer`'s own inclusive (`>=`) `minScore` semantics.
 
-25 entries as of #41 (6 exact / 10 fuzzy / 4 cross-cutting / 5 absent-topic) — the target is "many
-enough that one flaky/borderline query can't single-handedly swing the aggregate metrics by more
-than a few percentage points," not an exact count. `src/eval-retrieval/dataset/validate-sources.ts`
-+ its test resolve every `expectedSources` pointer against the REAL, current
-`@hire-me-mcp/career-data` content (no fixtures) — a typo'd or renamed source id in the dataset
-fails that test immediately, offline, rather than silently under-scoring a real eval run.
+The dataset has 65 cases as of #350 (16 exact, 38 fuzzy, 6 cross-cutting and 5 absent-topic).
+The default window holds five results. Keep the required sources for each case within that limit.
+`src/eval-retrieval/dataset/validate-sources.test.ts` checks each source against the current career
+data offline.
+
+For `fuzzy-mortgage-assistant-integration`, inspect the individual case in the JSON report.
+The unscoped top five must contain `experience:dark-matter-technologies-2026-principal-engineer`.
+Its position in the ordered `retrieved` array, starting at one, gives its rank. After reindexing,
+repeat the query with `search-career` and `topK: 5`. Verify that the excerpt describes assessing
+assistant integration and that its citation opens the same role on `/experience`. The earlier
+House Numbers extraction proof of concept remains a separate, undeployed project. The broad
+LLM and agent case already requires all five available slots.
 
 ### Adding a golden query
 

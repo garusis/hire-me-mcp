@@ -54,6 +54,7 @@ const experienceEntrySchema = z.object({
   role: z.string().describe("Role title."),
   startDate: z.string().describe("Role start (YYYY-MM)."),
   endDate: z.string().optional().describe("Role end (YYYY-MM); omitted for a current role."),
+  summary: z.string().optional().describe("Canonical role summary when shown on the CV."),
   bullets: z
     .array(z.string())
     .describe(
@@ -158,7 +159,7 @@ export const getCvPresentationTool: ToolDefinition<typeof inputSchema, GetCvPres
   description:
     "Returns Marcos Alvarez's curated CV presentation — the exact recruiter-facing view model " +
     "the generated CV PDF renders from: headline, summary, and an optional time-zone clause " +
-    "for the requested variant; work-history entries with CV-selected highlight bullets, " +
+    "for the requested variant; work-history entries with optional canonical summaries, CV-selected highlight bullets, " +
     "resolved tech tags, and a pre-formatted display line; projects visible on the CV with " +
     "their CV summary; skills grouped and labeled the way the CV presents them; and education " +
     "entries with any CV-only display-line override. Every entry carries its canonical id " +

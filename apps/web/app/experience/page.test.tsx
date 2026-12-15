@@ -9,19 +9,26 @@ import type {
 } from "../../src/lib/content";
 import { resolveCitationHref } from "../skills/citation-href";
 
-const { getExperienceListView, getProjectsListView, getProfileView, getEducationListView } =
-  vi.hoisted(() => ({
-    getExperienceListView: vi.fn(),
-    getProjectsListView: vi.fn(),
-    getProfileView: vi.fn(),
-    getEducationListView: vi.fn(),
-  }));
+const {
+  getExperienceListView,
+  getProjectsListView,
+  getProfileView,
+  getEducationListView,
+  getSkillsListView,
+} = vi.hoisted(() => ({
+  getExperienceListView: vi.fn(),
+  getProjectsListView: vi.fn(),
+  getProfileView: vi.fn(),
+  getEducationListView: vi.fn(),
+  getSkillsListView: vi.fn(),
+}));
 
 vi.mock("../../src/lib/content", () => ({
   getExperienceListView,
   getProjectsListView,
   getProfileView,
   getEducationListView,
+  getSkillsListView,
 }));
 
 function profileView(): ProfileView {
@@ -135,6 +142,7 @@ describe("Experience page", () => {
   });
   beforeEach(() => {
     getEducationListView.mockReturnValue(educationView());
+    getSkillsListView.mockReturnValue({ items: [] });
   });
 
   it("renders every experience entry from the stubbed content layer, in the order returned", async () => {
@@ -251,6 +259,40 @@ describe("Experience page", () => {
       "href",
       "/projects/aws-thing",
     );
+  });
+
+  it("separates the current role's responsibilities from portfolio matches by technology", async () => {
+    const real =
+      await vi.importActual<typeof import("../../src/lib/content")>("../../src/lib/content");
+    const experience = real.getExperienceListView();
+    const current = experience.items.find(
+      ({ entry }) => entry.company === "Dark Matter Technologies",
+    );
+    if (!current) throw new Error("Missing current role");
+    getExperienceListView.mockReturnValue(experience);
+    getSkillsListView.mockReturnValue(real.getSkillsListView());
+    getProjectsListView.mockReturnValue(real.getProjectsListView());
+    const { default: ExperiencePage } = await import("./page.js");
+    render(await ExperiencePage());
+
+    const card = document.getElementById(current.slug);
+    if (!card) throw new Error("Missing experience anchor");
+    expect(within(card).getByText(current.entry.summary)).toBeVisible();
+    const [highlights, tags] = within(card).getAllByRole("list");
+    expect(Array.from(highlights?.children ?? [], (el) => el.textContent)).toEqual(
+      current.entry.highlights,
+    );
+    expect(Array.from(tags?.children ?? [], (el) => el.textContent)).toEqual([
+      "AI Agents",
+      "LLMs",
+      "LLM Evaluation",
+    ]);
+    expect(
+      within(card).getByRole("heading", { name: "Portfolio projects matched by technology" }),
+    ).toBeVisible();
+    expect(
+      within(card).getByRole("link", { name: "AI Document Extraction Proof of Concept" }),
+    ).toHaveAttribute("href", "/projects/document-extraction-pipeline");
   });
 
   it("gives each entry card a stable id anchor matching its slug, so /skills citations can link to it", async () => {
@@ -404,6 +446,7 @@ describe("Experience page never leaks real story content (#296)", () => {
     const real =
       await vi.importActual<typeof import("../../src/lib/content")>("../../src/lib/content");
     getExperienceListView.mockReturnValue(real.getExperienceListView());
+    getSkillsListView.mockReturnValue(real.getSkillsListView());
     getProjectsListView.mockReturnValue(real.getProjectsListView());
     getEducationListView.mockReturnValue(real.getEducationListView());
     const { default: ExperiencePage } = await import("./page.js");

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { idSchema } from "../schemas/index.js";
-import { loadContentDir, validateContentDir } from "./loader.js";
+import { loadContentDir, loadStoryPreservationMap, validateContentDir } from "./loader.js";
 
 /**
  * Invariant tests over the real, authored `content/experience/*.json`
@@ -11,6 +11,91 @@ import { loadContentDir, validateContentDir } from "./loader.js";
  */
 const contentDir = fileURLToPath(new URL("../../content/", import.meta.url));
 const experienceDir = path.join(contentDir, "experience");
+
+describe("Dark Matter Technologies (#347)", () => {
+  const id = "dark-matter-technologies-2026-principal-engineer";
+  const dataset = loadContentDir(contentDir);
+
+  it("keeps the acquisition in the summary and lists the five current responsibilities in order", () => {
+    const role = dataset.experience.find((entry) => entry.id === id);
+    expect(role).toMatchObject({
+      company: "Dark Matter Technologies",
+      role: "Principal Engineer",
+      startDate: "2026-11",
+      summary: expect.stringContaining("acquisition of the House Numbers AI agent platform"),
+      highlights: [
+        expect.stringContaining("AI assistants for borrowers and loan officers"),
+        expect.stringContaining("validate integration approaches"),
+        expect.stringContaining("measurable acceptance criteria, baselines, and reference cases"),
+        expect.stringContaining("sensitive data handling in LLM applications"),
+        expect.stringContaining("requirements of downstream AI agents"),
+      ],
+      tech: ["ai-agents", "llms", "llm-evaluation"],
+    });
+    expect(role?.highlights.join(" ")).not.toMatch(/acqui|House Numbers/i);
+  });
+
+  it("preserves each field once as current scope, without a story", () => {
+    const fields = loadStoryPreservationMap(contentDir)
+      .filter((row) => row.experienceId === id)
+      .map(({ field, classification, action, storyIds }) => ({
+        field,
+        classification,
+        action,
+        storyIds,
+      }));
+    expect(fields).toEqual(
+      [
+        "summary",
+        "highlights.0",
+        "highlights.1",
+        "highlights.2",
+        "highlights.3",
+        "highlights.4",
+      ].map((field) => ({
+        field,
+        classification: "role-context",
+        action: "keep",
+        storyIds: undefined,
+      })),
+    );
+  });
+
+  it.each([
+    ["ai-agents", "expert", "highlights.4", "highlights.2", "cowork"],
+    ["llms", "expert", "highlights.3", "highlights.5", "document-extraction-pipeline"],
+    [
+      "llm-evaluation",
+      "proficient",
+      "highlights.2",
+      "highlights.2",
+      "recommendation-andre-treib-2026",
+    ],
+  ])(
+    "adds a supporting fragment for %s alongside the original evidence",
+    (skillId, level, fragment, previous, other) => {
+      const skill = dataset.skills.find((entry) => entry.id === skillId);
+      expect(skill?.proficiency).toBe(level);
+      expect(skill?.evidence).toEqual(
+        expect.arrayContaining([
+          {
+            entityType: "experience",
+            entityId: id,
+            fragment,
+            label: "Principal Engineer, Dark Matter Technologies",
+          },
+          {
+            entityType: "experience",
+            entityId: "house-numbers-2022-senior-full-stack-engineer",
+            fragment: previous,
+            label: "Staff Engineer, House Numbers",
+          },
+          expect.objectContaining({ entityId: other }),
+        ]),
+      );
+    },
+  );
+});
 
 interface ExperienceRecord {
   id: string;

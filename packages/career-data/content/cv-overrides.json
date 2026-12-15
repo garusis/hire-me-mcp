@@ -10,6 +10,11 @@
   },
   "experience": [
     {
+      "id": "dark-matter-technologies-2026-principal-engineer",
+      "showFullRole": true,
+      "techDisplayNames": { "llms": "LLMs", "llm-evaluation": "LLM Evaluation" }
+    },
+    {
       "id": "house-numbers-2022-senior-full-stack-engineer",
       "techExcludeIds": ["aws"],
       "bullets": {

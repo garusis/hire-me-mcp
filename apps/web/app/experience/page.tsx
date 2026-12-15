@@ -5,6 +5,7 @@ import {
   getExperienceListView,
   getProfileView,
   getProjectsListView,
+  getSkillsListView,
 } from "../../src/lib/content";
 import { toSlug } from "../../src/lib/content/slug";
 import { buildPageMetadata } from "../../src/lib/seo/page-metadata";
@@ -22,7 +23,13 @@ function formatPeriod(startDate: string, endDate: string | undefined): string {
   return `${startDate} – ${endDate ?? "Present"}`;
 }
 
-function ExperienceEntryCard({ item }: { item: ExperienceListItemView }) {
+function ExperienceEntryCard({
+  item,
+  techNames,
+}: {
+  item: ExperienceListItemView;
+  techNames: ReadonlyMap<string, string>;
+}) {
   const { entry, slug } = item;
   const relatedProjects = getRelatedProjects(entry, getProjectsListView().items);
 
@@ -44,13 +51,13 @@ function ExperienceEntryCard({ item }: { item: ExperienceListItemView }) {
       <ul className={styles.techList}>
         {entry.tech.map((tag) => (
           <li key={tag}>
-            <Badge>{tag}</Badge>
+            <Badge>{techNames.get(tag) ?? tag}</Badge>
           </li>
         ))}
       </ul>
       {relatedProjects.length > 0 && (
         <div className={styles.related}>
-          <Heading level={3}>Related projects</Heading>
+          <Heading level={3}>Portfolio projects matched by technology</Heading>
           <ul className={styles.relatedList}>
             {relatedProjects.map((related) => (
               <li key={related.slug}>
@@ -128,6 +135,10 @@ function EducationEntryCard({ item }: { item: EducationListItemView }) {
  */
 export default function ExperiencePage() {
   const { items } = getExperienceListView();
+  // Parenthetical details in a skill name may describe methods used at a different employer.
+  const techNames = new Map(
+    getSkillsListView().items.map(({ id, name }) => [id, name.replace(/ \(.*\)$/, "")]),
+  );
   const education = getEducationListView().items;
 
   return (
@@ -135,7 +146,7 @@ export default function ExperiencePage() {
       <Container>
         <Heading level={1}>Experience</Heading>
         {items.map((item) => (
-          <ExperienceEntryCard key={item.slug} item={item} />
+          <ExperienceEntryCard key={item.slug} item={item} techNames={techNames} />
         ))}
         {education.length > 0 && (
           <>

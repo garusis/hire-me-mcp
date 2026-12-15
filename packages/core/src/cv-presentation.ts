@@ -59,13 +59,13 @@ export interface CvPresentationExperienceItem {
   role: string;
   startDate: string;
   endDate: string | undefined;
-  /** The role's full authored summary. Present only when `includeSummary` is set. */
+  /** Canonical summary requested globally or by this role's `showFullRole`. */
   summary?: string;
   /**
    * The role's highlights as shown on the CV: the overlay's per-variant
    * `bullets` (#309 stage 3) when `cv-overrides.json` has an entry for
    * this role, else the canonical `highlights` capped at
-   * {@link BuildCvPresentationOptions.maxHighlightsPerRole}. Either way,
+   * {@link BuildCvPresentationOptions.maxHighlightsPerRole} unless `showFullRole` is set. Either way,
    * this never changes the canonical `ExperienceEntry.highlights` — a
    * bullet replacement is CV-only wording.
    */
@@ -173,7 +173,7 @@ export interface BuildCvPresentationOptions {
    * content directory. Tests that need a specific, hermetic overlay (or no
    * overlay at all) should pass one explicitly.
    */
-  overrides?: CvOverrides;
+  overrides?: CvOverrides | "techDisplayNamesOnly";
 }
 
 /** Thrown when no profile has been authored — a CV with no subject is not a renderable state. */
@@ -387,10 +387,17 @@ export function buildCvPresentation(
   const includeSummary = options.includeSummary ?? false;
   const includeStories = options.includeStories ?? false;
   const variant = options.variant ?? "general";
-  const overrides = "overrides" in options ? options.overrides : defaultOverrides();
+  const requested = "overrides" in options ? options.overrides : defaultOverrides();
+  // Full review keeps every record and all its original prose. Role-specific
+  // labels avoid attributing a skill's broader methods to every employer.
+  const overrides = requested === "techDisplayNamesOnly" ? undefined : requested;
+  const experienceOverrides =
+    requested === "techDisplayNamesOnly"
+      ? defaultOverrides()?.experience.map(({ id, techDisplayNames }) => ({ id, techDisplayNames }))
+      : overrides?.experience;
 
-  const experienceOverridesById = new Map(
-    (overrides?.experience ?? []).map((entry) => [entry.id, entry]),
+  const experienceOverridesById = new Map<string, CvOverrides["experience"][number]>(
+    (experienceOverrides ?? []).map((entry) => [entry.id, entry]),
   );
 
   const experience: CvPresentationExperienceItem[] = dataset.experience
@@ -401,7 +408,7 @@ export function buildCvPresentation(
       const resolvedBullets = resolveVariantBullets(
         entryOverride?.bullets,
         variant,
-        entry.highlights.slice(0, maxHighlightsPerRole),
+        entry.highlights.slice(0, entryOverride?.showFullRole ? undefined : maxHighlightsPerRole),
       );
       return {
         id: entry.id,
@@ -412,7 +419,7 @@ export function buildCvPresentation(
         bullets: resolvedBullets.value,
         bulletsSource: resolvedBullets.source,
         tech: [...entry.tech.filter((tag) => !techExcludeIds.has(tag)), ...techAdditions].map(
-          (tag) => resolveTechName(tag, dataset.skills),
+          (tag) => entryOverride?.techDisplayNames?.[tag] ?? resolveTechName(tag, dataset.skills),
         ),
         displayLine: buildExperienceDisplayLine(
           entry.role,
@@ -426,7 +433,7 @@ export function buildCvPresentation(
         ...(entryOverride?.keepTogether !== undefined
           ? { keepTogether: entryOverride.keepTogether }
           : {}),
-        ...(includeSummary ? { summary: entry.summary } : {}),
+        ...(includeSummary || entryOverride?.showFullRole ? { summary: entry.summary } : {}),
         ...(includeStories
           ? {
               stories: dataset.stories

@@ -239,10 +239,11 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
    * entire manifest, rather than silently passing on partial coverage the
    * way the prior `toBeGreaterThan(0)` assertion did.
    */
-  it("exercises every one of the 38 story-manifest-* cases under CI's current default 66-case budget cap (#295 integration correction)", () => {
-    const CI_DEFAULT_MAX_CASES = 66;
+  it("exercises every one of the 38 story-manifest-* cases under CI's current default 68-case budget cap (#295 integration correction)", () => {
+    const CI_DEFAULT_MAX_CASES = 68;
     expect(CI_DEFAULT_MAX_CASES).toBeGreaterThanOrEqual(EVAL_CASES.length);
     const selected = selectCasesForBudget(EVAL_CASES, CI_DEFAULT_MAX_CASES);
+    expect(selected).toEqual(EVAL_CASES);
     const coveredManifestIds = selected
       .filter((c) => c.id.startsWith("story-manifest-"))
       .map((c) => c.id);

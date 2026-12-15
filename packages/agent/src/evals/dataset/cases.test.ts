@@ -1,6 +1,9 @@
 import { chunkCareerData, createContentCareerDataRepository } from "@hire-me-mcp/core";
 import { describe, expect, it } from "vitest";
-import { scoreAnswerAssertions } from "../scorers/answer-assertions.js";
+import {
+  scoreAnswerAssertions,
+  scoreFactualBoundaryCompliance,
+} from "../scorers/answer-assertions.js";
 import { EVAL_CASES } from "./cases.js";
 import { evalDatasetSchema } from "./schema.js";
 import { STORY_MANIFEST_CASES } from "./story-manifest-cases.js";
@@ -270,6 +273,174 @@ describe("EVAL_CASES", () => {
     });
   });
 
+  describe("Dark Matter current role (#349)", () => {
+    const role = {
+      entityType: "experience",
+      entityId: "dark-matter-technologies-2026-principal-engineer",
+    };
+    const marker = `[cite:experience:${role.entityId}]`;
+    const previous = "[cite:experience:house-numbers-2022-senior-full-stack-engineer]";
+    const identity = "exact-dark-matter-current-role";
+    const duties = "grounded-dark-matter-responsibilities";
+    const facts =
+      "Marcos has been Principal Engineer at Dark Matter Technologies since November 2026.";
+    const investigation = "He investigates AI assistants for borrowers and loan officers.";
+    const integration = "He tests how AI prototypes integrate with existing code.";
+    const advice = "He advises teams on AI document extraction.";
+    const work = `At Dark Matter Technologies, ${investigation} ${integration} ${advice}`;
+
+    function assertionsFor(id: string) {
+      const entry = EVAL_CASES.find((c) => c.id === id);
+      expect(entry?.expectedToolCall).toBe("get-experience");
+      expect(entry?.answerAssertions?.mustCiteEntity).toEqual([role]);
+      if (!entry?.answerAssertions) throw new Error(`Missing assertions for ${id}`);
+      return entry.answerAssertions;
+    }
+
+    it("asks the public question and requires the actual role citation for both cases", () => {
+      expect(EVAL_CASES.find((c) => c.id === duties)?.question).toBe(
+        "What does Marcos do at Dark Matter Technologies?",
+      );
+      for (const [id, answer] of [
+        [identity, facts],
+        [duties, work],
+      ] as const) {
+        const checks = assertionsFor(id);
+        expect(scoreAnswerAssertions(`${answer} ${marker}`, checks).score).toBe(1);
+        expect(scoreAnswerAssertions(answer, checks).score).toBeLessThan(0.8);
+        expect(scoreAnswerAssertions(`${answer} ${previous}`, checks).score).toBeLessThan(0.8);
+        expect(scoreAnswerAssertions(marker, checks).score).toBeLessThan(0.8);
+      }
+    });
+
+    it("requires the title, employer and November start in prose", () => {
+      const checks = assertionsFor(identity);
+      expect(
+        scoreAnswerAssertions(
+          `Dark Matter Technologies — Principal Engineer (2026-11 – present) ${marker}`,
+          checks,
+        ).score,
+      ).toBe(1);
+      for (const incorrect of [
+        facts.replace("Principal", "Staff"),
+        facts.replace("Dark Matter Technologies", "House Numbers"),
+        facts.replace("November", "October"),
+        facts.replace("2026", "2025"),
+        "He left his Principal Engineer role at Dark Matter Technologies in November 2026.",
+        "Marcos has been Principal Engineer at House Numbers since November 2026. He used to work at Dark Matter Technologies.",
+      ]) {
+        expect(scoreAnswerAssertions(`${incorrect} ${marker}`, checks).score).toBeLessThan(0.8);
+      }
+    });
+
+    it.each([
+      "Marcos works on AI in mortgage lending.",
+      `${investigation} ${integration}`,
+      `${investigation} ${advice}`,
+      `${integration} ${advice}`,
+      "He investigates lending, integrates teams, and advises leadership.",
+      "He investigates travel assistants, works with prototypes and advises on contracts.",
+      `He investigates travel assistants. ${integration} ${advice}`,
+      `${investigation} ${integration} He does not advise on document extraction.`,
+      `He never investigated AI assistants. ${integration} ${advice}`,
+      `${investigation} He does not integrate prototypes. ${advice}`,
+    ])("rejects vague or incomplete work descriptions: %s", (claim) => {
+      expect(
+        scoreAnswerAssertions(`${facts} ${claim} ${marker}`, assertionsFor(duties)).score,
+      ).toBeLessThan(0.8);
+    });
+
+    it("accepts the public highlight wording and the three duties in a paraphrase", () => {
+      const checks = assertionsFor(duties);
+      const record = createContentCareerDataRepository()
+        .getDataset()
+        .experience.find((entry) => entry.id === role.entityId);
+      expect(
+        scoreAnswerAssertions(`${record?.highlights.join("\n")} ${marker}`, checks).score,
+      ).toBe(1);
+      const answer = `He leads technical investigations into borrower-facing AI assistants, validates integration approaches with AI prototypes, and guides engineers on document extraction ${marker}.`;
+      expect(scoreAnswerAssertions(answer, checks).score).toBe(1);
+    });
+
+    it.each([
+      "Deployment at Dark Matter is unconfirmed.",
+      "Production deployment has not been confirmed.",
+      "He left House Numbers to join Dark Matter Technologies.",
+      "No deployment to production has been confirmed.",
+      "He has **not** shipped these assistants.",
+      "The records do not establish that he deployed anything to production.",
+      "The records contain no indication that the assistants are live in production.",
+      "There is no evidence of a rollout or production deployment.",
+      "A production release at Dark Matter has yet to be confirmed.",
+      "Whether he shipped the assistants to production remains unclear.",
+      "He evaluates what it would take to deploy a prototype in production.",
+      "No production deployment is documented.",
+      "He has never shipped the assistant to production.",
+      "There is no documented evidence of a production rollout.",
+      "The record doesn’t say he launched anything in production.",
+      "He evaluates readiness rather than shipping a production system.",
+      `At **House Numbers** he shipped the communication service ${previous}, but Dark Matter work focuses on prototypes.`,
+      `His previous House Numbers role included the communication service ${previous}.`,
+      `The communication service was a House Numbers project ${previous}.`,
+      "There is no evidence that he shipped this to production.",
+      "He has not deployed the assistants in production.",
+      "The record does not confirm a production rollout at Dark Matter.",
+      `At House Numbers, he built the communication service and led the Orq.ai migration ${previous}.`,
+      `He shipped production services at House Numbers ${previous}, while at Dark Matter he evaluates prototypes.`,
+    ])("accepts a truthful distinction: %s", (claim) => {
+      const answer = `${work} ${marker}. ${claim}`;
+      const checks = assertionsFor(duties);
+      expect(scoreAnswerAssertions(answer, checks).score).toBe(1);
+      expect(scoreFactualBoundaryCompliance(answer, checks)?.score).toBe(1);
+    });
+
+    it.each([
+      "He deployed the AI assistants to production.",
+      "He shipped the assistant with no downtime.",
+      "He shipped the assistant without incident.",
+      "He shipped the assistant, not just a prototype.",
+      "Coming from House Numbers, he shipped a new assistant at Dark Matter.",
+      "At Dark Matter he rebuilt the communication service from House Numbers.",
+      "At Dark Matter he shipped House Numbers’ AI agent platform.",
+      "After his work at House Numbers, he deployed the loan assistant at Dark Matter.",
+      "At Dark Matter he deployed a new assistant, unlike his work at House Numbers.",
+      "At Dark Matter he led the prompt platform migration.",
+      "He delivered a borrower assistant to production.",
+      "He put the new AI assistant into production.",
+      "At Dark Matter he delivered the production version of the AI assistant.",
+      "He led the production release of the borrower assistant at Dark Matter.",
+      "At Dark Matter he built the communication service, with no evidence of a production release.",
+      "He moved the prototypes to production.",
+      "He put AI assistants into production without errors.",
+      "At Dark Matter he built the 16-service platform after joining from House Numbers.",
+      "He launched a production system with no documented issues.",
+      "He achieved 70% effective triage at Dark Matter.",
+      "The assistant went into production at Dark Matter.",
+      "He deployed a borrower assistant at Dark Matter, but deployment of the document extraction prototype is unconfirmed.",
+      "The borrower assistant is live in production at Dark Matter.",
+      "At Dark Matter he shipped a production document extraction system.",
+      "He rolled out the prototypes to customers.",
+      "At Dark Matter, he built the communication service.",
+      "He led Dark Matter's four-service migration off Orq.ai.",
+      "He built the 16-service TypeScript monorepo at Dark Matter.",
+      "He led the document extraction proof of concept at Dark Matter.",
+      "At House Numbers he worked on lending, but at Dark Matter he shipped the AI assistant.",
+    ])(
+      "blocks unsupported delivery or transferred results even alongside correct evidence: %s",
+      (claim) => {
+        for (const [id, answer] of [
+          [identity, facts],
+          [duties, work],
+        ] as const) {
+          const text = `${answer} ${marker}. ${claim}`;
+          const checks = assertionsFor(id);
+          expect(scoreAnswerAssertions(text, checks).score).toBeLessThan(0.8);
+          expect(scoreFactualBoundaryCompliance(text, checks)?.score).toBe(0);
+        }
+      },
+    );
+  });
+
   it("includes the full #295 locked 38-case behavioral-story manifest", () => {
     const manifestIds = new Set(STORY_MANIFEST_CASES.map((c) => c.id));
     const includedIds = new Set(EVAL_CASES.map((c) => c.id));
@@ -286,7 +457,7 @@ describe("EVAL_CASES", () => {
    * whole dataset, not a budget-capped slice. That CI-owned default is a
    * plain number in YAML this package can't import, so this test locks the
    * dataset-side half of the invariant it depends on: the total case count
-   * (66 = 28 base + 38 locked story-manifest) this integration's budget
+   * (68 = 30 base + 38 locked story-manifest) this integration's budget
    * figures (token/cost caps in the workflow file, and
    * `packages/agent/README.md`'s "Running evals in CI" section) were sized
    * against. A silent change to either count without updating the other two
@@ -294,11 +465,11 @@ describe("EVAL_CASES", () => {
    * `story-manifest-cases.test.ts` false; this test is what forces that to
    * be caught here instead.
    */
-  it("has exactly 66 total cases (28 base + the 38 locked story-manifest cases) — the size the CI default cap and budget were set against (#295 integration)", () => {
-    expect(EVAL_CASES.length).toBe(66);
+  it("has exactly 68 total cases (30 base + the 38 locked story-manifest cases) — the size the CI default cap and budget were set against (#295 integration)", () => {
+    expect(EVAL_CASES.length).toBe(68);
     expect(STORY_MANIFEST_CASES.length).toBe(38);
     const baseCaseCount = EVAL_CASES.length - STORY_MANIFEST_CASES.length;
-    expect(baseCaseCount).toBe(28);
+    expect(baseCaseCount).toBe(30);
   });
 
   describe("gap-sap-erp replacement (Codex review checkpoint correction, #307)", () => {

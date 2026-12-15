@@ -186,4 +186,13 @@ describe("getCvPresentationTool", () => {
     expect(getCvPresentationTool.title).toBeTruthy();
     expect(getCvPresentationTool.outputSchema).toBeDefined();
   });
+
+  it("preserves the optional canonical role summary in the published output schema", () => {
+    const data = {
+      ...fixtureData,
+      experience: fixtureData.experience.map((role) => ({ ...role, summary: "A role summary." })),
+    };
+    const envelope = { data, citations: withCitationSiteUrls(fixtureCitations) };
+    expect(getCvPresentationTool.outputSchema?.parse(envelope)).toEqual(envelope);
+  });
 });

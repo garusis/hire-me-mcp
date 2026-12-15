@@ -159,10 +159,7 @@ function renderSummary(summary: string): string {
 }
 
 /**
- * A role's full summary paragraph — populated only when `getCvView()` was
- * called with `includeSummary: true` (#309 stage 1's "full" projection).
- * The default (web) projection never sets `item.summary`, so this renders
- * nothing there, exactly as before.
+ * Render a canonical summary for opted-in roles and for the full review.
  */
 function renderRoleSummary(summary: string | undefined): string {
   if (summary === undefined) {

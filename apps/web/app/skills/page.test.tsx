@@ -147,6 +147,26 @@ const storyEvidenceSkill: Skill = {
 };
 
 describe("Skills page", () => {
+  it("links each AI skill to both employers' evidence", async () => {
+    const real =
+      await vi.importActual<typeof import("../../src/lib/content")>("../../src/lib/content");
+    getSkillsListView.mockReturnValue(real.getSkillsListView());
+    getGapsListView.mockReturnValue(real.getGapsListView());
+    getWritingListView.mockReturnValue(real.getWritingListView());
+    const { default: SkillsPage } = await import("./page.js");
+    render(await SkillsPage());
+    for (const id of ["ai-agents", "llms", "llm-evaluation"]) {
+      const card = document.getElementById(id);
+      if (!card) throw new Error(`Missing skill ${id}`);
+      expect(
+        within(card).getByRole("link", { name: "Principal Engineer, Dark Matter Technologies" }),
+      ).toHaveAttribute("href", "/experience#dark-matter-technologies-2026-principal-engineer");
+      expect(
+        within(card).getByRole("link", { name: "Staff Engineer, House Numbers" }),
+      ).toHaveAttribute("href", "/experience#house-numbers-2022-senior-full-stack-engineer");
+    }
+  });
+
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
