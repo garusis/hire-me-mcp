@@ -31,6 +31,19 @@ describe("toSlug", () => {
   });
 });
 
+describe("public portfolio slug", () => {
+  it("uses the branded path in lists and resolves that path to the stable project ID", () => {
+    const project = { id: "hire-me-mcp" };
+    expect(toSlug(project.id)).toBe("garusis-dev");
+    expect(listSlugs([project], (record) => record.id)).toEqual(["garusis-dev"]);
+    expect(findBySlug([project], "garusis-dev", (record) => record.id)).toEqual({
+      found: true,
+      slug: "garusis-dev",
+      value: project,
+    });
+  });
+});
+
 describe("findBySlug", () => {
   it("returns a found result with the matching value when the slug resolves", () => {
     const result = findBySlug(fixtures, "staff-engineer-globex-2023", (item) => item.id);

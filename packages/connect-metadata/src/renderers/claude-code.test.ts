@@ -3,7 +3,7 @@ import { buildConnectionMetadata } from "../build-connection-metadata";
 import { renderClaudeCodeSnippet } from "./claude-code";
 
 const METADATA = buildConnectionMetadata({
-  serverName: "hire-me-mcp",
+  serverName: "garusis.dev",
   description: "A public MCP server over career data.",
   endpointUrl: "https://www.garusis.dev/api/mcp",
   tools: [
@@ -28,16 +28,27 @@ describe("renderClaudeCodeSnippet", () => {
     expect(snippet).toContain("--transport http");
   });
 
-  it("embeds the server name and endpoint URL from metadata, not a hardcoded literal", () => {
+  it("uses a CLI-safe alias for a dotted server name and preserves the endpoint URL", () => {
     const snippet = renderClaudeCodeSnippet(METADATA);
     expect(snippet).toBe(
-      "claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp",
+      "claude mcp add --transport http garusis-dev https://www.garusis.dev/api/mcp",
     );
+  });
+
+  it("preserves valid local aliases and maps each dot in other names", () => {
+    for (const [serverName, alias] of [
+      ["my-server_1", "my-server_1"],
+      ["one.two.test", "one-two-test"],
+    ] as const) {
+      expect(renderClaudeCodeSnippet({ ...METADATA, serverName })).toBe(
+        `claude mcp add --transport http ${alias} ${METADATA.endpointUrl}`,
+      );
+    }
   });
 
   it("changes when the endpoint URL changes — nothing about it is hardcoded", () => {
     const other = buildConnectionMetadata({
-      serverName: "hire-me-mcp",
+      serverName: "garusis.dev",
       description: "A public MCP server over career data.",
       endpointUrl: "https://a-different-deploy.vercel.app/api/mcp",
       tools: METADATA.tools,

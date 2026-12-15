@@ -31,6 +31,7 @@ function firstNLines(source: string, n: number): string {
 describe("README.md first screenful (#23 AC: what-this-is + live URLs within 20 lines)", () => {
   it("states what the project is, the live site URL, and the live MCP endpoint URL within the first 20 lines", () => {
     const head = firstNLines(readReadme(), 20);
+    expect(head).toMatch(/^# garusis\.dev\n/);
     expect(head).toMatch(/model context protocol|MCP server/i);
     expect(head).toContain("https://www.garusis.dev");
     expect(head).toContain(MCP_ENDPOINT_URL);

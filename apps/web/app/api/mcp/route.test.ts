@@ -113,7 +113,7 @@ describe("MCP endpoint (app/api/mcp/route.ts)", () => {
     await client.connect(transport);
 
     const serverVersion = client.getServerVersion();
-    expect(serverVersion?.name).toBeTruthy();
+    expect(serverVersion?.name).toBe("garusis.dev");
     expect(serverVersion?.version).toBe(packageJson.version);
 
     const instructions = client.getInstructions();

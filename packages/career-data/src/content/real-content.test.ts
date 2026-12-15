@@ -239,6 +239,18 @@ describe("skills, gaps and projects content (#50)", () => {
     });
 
     describe("flagship record (#191)", () => {
+      it("brands the portfolio and its skill citations as garusis.dev while keeping their stable ID", () => {
+        const flagship = dataset.projects.find((project) => project.id === "hire-me-mcp");
+        expect(flagship?.name).toBe("garusis.dev");
+        expect(flagship?.body).toContain("garusis.dev");
+        expect(flagship?.body).not.toContain("hire-me-mcp");
+        const evidence = dataset.skills
+          .flatMap((skill) => skill.evidence)
+          .filter((item) => item.entityType === "project" && item.entityId === "hire-me-mcp");
+        expect(evidence.length).toBeGreaterThan(0);
+        for (const item of evidence) expect(item.label).toBe("garusis.dev");
+      });
+
       it("includes hire-me-mcp itself, flagged as the featured project", () => {
         const flagship = dataset.projects.find((project) => project.id === "hire-me-mcp");
         expect(flagship).toBeDefined();

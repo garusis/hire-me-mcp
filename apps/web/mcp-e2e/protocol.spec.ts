@@ -90,7 +90,7 @@ describe("initialize handshake", () => {
     await client.connect(transport);
 
     const serverVersion = client.getServerVersion();
-    expect(serverVersion?.name).toBe("hire-me-mcp");
+    expect(serverVersion?.name).toBe("garusis.dev");
     expect(serverVersion?.version).toBe(packageJson.version);
 
     const instructions = client.getInstructions();

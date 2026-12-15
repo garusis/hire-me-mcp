@@ -80,7 +80,7 @@ test("initialize handshake succeeds against the deployed origin", async () => {
   await client.connect(transport);
 
   const serverVersion = client.getServerVersion();
-  expect(serverVersion?.name).toBe("hire-me-mcp");
+  expect(serverVersion?.name).toBe("garusis.dev");
 
   await client.close();
 });

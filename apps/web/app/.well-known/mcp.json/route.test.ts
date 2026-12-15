@@ -9,7 +9,7 @@ vi.mock("../../../src/lib/config/site-url", () => ({ getMcpEndpointUrl }));
 
 function stubMetadata(): ConnectionMetadata {
   return {
-    serverName: "hire-me-mcp",
+    serverName: "garusis.dev",
     description: "A stub description.",
     endpointUrl: "https://stub-deploy.example.com/api/mcp",
     transport: "streamable-http",

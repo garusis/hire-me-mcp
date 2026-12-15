@@ -28,7 +28,7 @@ describe("manifest", () => {
     const result = manifest();
 
     expect(result.name).toBe("Ada Fixture — Fixture Engineer");
-    expect(result.short_name).toBe("Ada Fixture");
+    expect(result.short_name).toBe("garusis.dev");
   });
 
   it("changing the stub profile changes the manifest name", async () => {
@@ -40,7 +40,7 @@ describe("manifest", () => {
     const result = manifest();
 
     expect(result.name).toBe("Changed Name — Changed Headline");
-    expect(result.short_name).toBe("Changed Name");
+    expect(result.short_name).toBe("garusis.dev");
   });
 
   it("declares at least one icon", async () => {

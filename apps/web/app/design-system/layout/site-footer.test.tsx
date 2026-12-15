@@ -17,6 +17,7 @@ describe("SiteFooter", () => {
     render(<SiteFooter />);
     const year = new Date().getFullYear().toString();
     expect(screen.getByText(new RegExp(year))).toBeDefined();
+    expect(screen.getByText(`© ${year} garusis.dev`)).toBeDefined();
   });
 
   it("links to /llms.txt, the curated MCP-agent entry point (#37)", () => {

@@ -1,18 +1,18 @@
 import type { MetadataRoute } from "next";
+import { SITE_BRAND } from "../src/lib/config/brand";
 import { getProfileView } from "../src/lib/content";
 import { COLOR_ACCENT, COLOR_BG_LIGHT } from "../src/lib/seo/site-colors";
 
 /**
- * Web app manifest (#44). Name/short name come from the profile view, same
- * as `generateMetadata` in `app/layout.tsx` — no career fact is hardcoded
- * here either.
+ * Web app manifest (#44). Full name from the profile, short name from
+ * the same brand the header shows.
  */
 export default function manifest(): MetadataRoute.Manifest {
   const { profile } = getProfileView();
 
   return {
     name: `${profile.name} — ${profile.headline}`,
-    short_name: profile.name,
+    short_name: SITE_BRAND,
     description: profile.summary,
     start_url: "/",
     display: "standalone",

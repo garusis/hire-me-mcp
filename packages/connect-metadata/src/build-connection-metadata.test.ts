@@ -18,13 +18,13 @@ const TOOLS = [
 describe("buildConnectionMetadata", () => {
   it("builds a validated ConnectionMetadata from server identity, endpoint, and tools", () => {
     const metadata = buildConnectionMetadata({
-      serverName: "hire-me-mcp",
+      serverName: "garusis.dev",
       description: "A public MCP server over career data.",
       endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: TOOLS,
     });
 
-    expect(metadata.serverName).toBe("hire-me-mcp");
+    expect(metadata.serverName).toBe("garusis.dev");
     expect(metadata.endpointUrl).toBe("https://www.garusis.dev/api/mcp");
     expect(metadata.transport).toBe("streamable-http");
     expect(metadata.auth).toBe("none");
@@ -41,7 +41,7 @@ describe("buildConnectionMetadata", () => {
       { name: "e", description: "d", examplePrompt: "prompt 6" },
     ];
     const metadata = buildConnectionMetadata({
-      serverName: "hire-me-mcp",
+      serverName: "garusis.dev",
       description: "A public MCP server over career data.",
       endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: manyTools,
@@ -54,7 +54,7 @@ describe("buildConnectionMetadata", () => {
   it("uses explicit examplePrompts when given, instead of deriving them from tools", () => {
     const explicit = ["one", "two", "three"];
     const metadata = buildConnectionMetadata({
-      serverName: "hire-me-mcp",
+      serverName: "garusis.dev",
       description: "A public MCP server over career data.",
       endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: TOOLS,
@@ -67,7 +67,7 @@ describe("buildConnectionMetadata", () => {
   it("throws (fails loud) rather than returning an invalid object when given an empty tools array", () => {
     expect(() =>
       buildConnectionMetadata({
-        serverName: "hire-me-mcp",
+        serverName: "garusis.dev",
         description: "A public MCP server over career data.",
         endpointUrl: "https://www.garusis.dev/api/mcp",
         tools: [],
@@ -78,7 +78,7 @@ describe("buildConnectionMetadata", () => {
   it("throws when the endpoint URL is not a valid URL", () => {
     expect(() =>
       buildConnectionMetadata({
-        serverName: "hire-me-mcp",
+        serverName: "garusis.dev",
         description: "A public MCP server over career data.",
         endpointUrl: "not-a-url",
         tools: TOOLS,

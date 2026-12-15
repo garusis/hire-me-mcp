@@ -170,7 +170,7 @@ describe("renderLlmsTxt", () => {
     });
 
     const lines = text.split("\n");
-    expect(lines[0]).toBe("# hire-me-mcp");
+    expect(lines[0]).toBe("# garusis.dev");
     expect(lines.filter((line) => line.startsWith("# ")).length).toBe(1);
   });
 
@@ -343,7 +343,7 @@ describe("renderLlmsFullTxt", () => {
       .join("\n");
     // Every tool's example prompt (from the live catalogue) must appear verbatim.
     expect(promptLines.length).toBeGreaterThan(0);
-    expect(text).toContain("Ping the hire-me-mcp server");
+    expect(text).toContain("Ping the garusis.dev server");
     expect(text).toContain("Who is Marcos Alvarez");
     expect(text).toContain("Show me projects where Marcos used TypeScript");
   });

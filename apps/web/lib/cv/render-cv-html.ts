@@ -117,8 +117,8 @@ function display(url: string, kind: "contact" | "web"): string {
   return label.endsWith("/") ? label.slice(0, -1) : label;
 }
 
-function link(url: string, kind: "contact" | "web" = "web"): string {
-  return `<a href="${escapeHtml(url)}">${escapeHtml(display(url, kind))}</a>`;
+function link(url: string, label = display(url, "web")): string {
+  return `<a href="${escapeHtml(url)}">${escapeHtml(label)}</a>`;
 }
 
 /**
@@ -138,7 +138,7 @@ function renderHeader(
 ): string {
   const { profile } = view;
   const contacts = profile.contacts
-    .map((contact) => link(contact.url, "contact"))
+    .map((contact) => link(contact.url, display(contact.url, "contact")))
     .join(" &middot; ");
   const locationLine =
     view.timezoneLine === undefined
@@ -274,9 +274,9 @@ function renderEarlierExperience(experience: CvView["experience"]): string {
 
 /**
  * Selected projects (#232): name, role, one-line summary and the authored
- * links displayed as bare domains with the full URL as the `href` (so,
- * like contacts, they read cleanly and still survive PDF text extraction)
- * — for the flagship project those links include the public MCP endpoint.
+ * links displayed as bare domains with the full URL as the `href`.
+ * When a printable live URL is available, use the GitHub label instead
+ * of displaying a separate repository slug as part of the project name.
  * The heading stays "Selected Projects" rather than "Personal Projects":
  * the set includes employer work too.
  */
@@ -286,8 +286,12 @@ function renderProjects(projects: CvView["projects"]): string {
   }
   const items = projects
     .map((project) => {
+      const hasSite = project.links.some(({ label }) => label === "Live site");
       const links = project.links
-        .map((projectLink) => ` &middot; ${link(projectLink.url)}`)
+        .map(
+          ({ url, label }) =>
+            ` &middot; ${link(url, hasSite && label === "GitHub" ? label : undefined)}`,
+        )
         .join("");
       return `
   <div class="entry">

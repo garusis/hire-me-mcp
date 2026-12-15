@@ -31,7 +31,7 @@ test("falls back to a structural note (never a failure) when claude is not on PA
   process.env.PATH = ""; // guarantees `claude` cannot be found, regardless of the host machine
   try {
     checkClaudeCodeCli(
-      { transport: "http", name: "hire-me-mcp", url: "https://www.garusis.dev/api/mcp" },
+      { transport: "http", name: "garusis-dev", url: "https://www.garusis.dev/api/mcp" },
       {
         fail: (source, message) => failures.push(`${source}: ${message}`),
         note: (message) => notes.push(message),
@@ -53,7 +53,7 @@ test("registers, lists and removes a real server against the live production end
   const failures = [];
   const notes = [];
   checkClaudeCodeCli(
-    { transport: "http", name: "hire-me-mcp", url: "https://www.garusis.dev/api/mcp" },
+    { transport: "http", name: "garusis-dev", url: "https://www.garusis.dev/api/mcp" },
     {
       fail: (source, message) => failures.push(`${source}: ${message}`),
       note: (message) => notes.push(message),

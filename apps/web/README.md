@@ -163,7 +163,7 @@ troubleshooting section and other docs link back here rather than duplicating it
 - **Limit-exceeded response**: `HTTP 429`, with the same `RateLimit-*` headers plus `Retry-After`
   (RFC 9110, seconds until the window resets), and a complete, parseable JSON body:
   ```json
-  { "error": { "code": "rate_limited", "message": "Too many requests from this client — the limit is 60 requests per configured window. Retry after 42 second(s). See the \"Rate limiting\" section of the hire-me-mcp README for the current default limit and how it's configured." } }
+  { "error": { "code": "rate_limited", "message": "Too many requests from this client — the limit is 60 requests per configured window. Retry after 42 second(s). See the \"Rate limiting\" section of the garusis.dev README for the current default limit and how it's configured." } }
   ```
   The message never includes a stack trace, an internal path, or credential material — see
   `apps/web/lib/mcp/rate-limit/response.ts`.

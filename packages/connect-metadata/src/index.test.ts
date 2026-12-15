@@ -17,7 +17,7 @@ import {
 describe("package barrel (./index.ts)", () => {
   it("re-exports the same buildConnectionMetadata used to construct a working pipeline end to end", () => {
     const metadata = buildConnectionMetadata({
-      serverName: "hire-me-mcp",
+      serverName: "garusis.dev",
       description: "A public MCP server over career data.",
       endpointUrl: "https://www.garusis.dev/api/mcp",
       tools: [

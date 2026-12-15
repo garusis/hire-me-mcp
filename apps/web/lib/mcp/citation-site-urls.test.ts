@@ -23,6 +23,12 @@ describe("resolveCitationSiteUrl", () => {
     ).toBe(`${ORIGIN}/experience#acme-role`);
   });
 
+  it("uses the public portfolio slug for citations with the original ID", () => {
+    expect(
+      resolveCitationSiteUrl(citation({ entityType: "project", entityId: "hire-me-mcp" })),
+    ).toBe(`${ORIGIN}/projects/garusis-dev`);
+  });
+
   it("maps a project citation to its /projects/[slug] detail page", () => {
     expect(resolveCitationSiteUrl(citation({ entityType: "project", entityId: "cowork" }))).toBe(
       `${ORIGIN}/projects/cowork`,

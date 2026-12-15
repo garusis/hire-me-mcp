@@ -21,13 +21,13 @@ const SNIPPETS: ClientSnippet[] = [
     id: "claude-code",
     label: "Claude Code",
     instructions: "Run this from a terminal:",
-    snippet: `claude mcp add --transport http hire-me-mcp ${ENDPOINT_URL}`,
+    snippet: `claude mcp add --transport http garusis-dev ${ENDPOINT_URL}`,
   },
   {
     id: "vscode-cursor",
     label: "VS Code / Cursor",
     instructions: "Add this to mcp.json:",
-    snippet: `{"mcpServers":{"hire-me-mcp":{"url":"${ENDPOINT_URL}"}}}`,
+    snippet: `{"mcpServers":{"garusis.dev":{"url":"${ENDPOINT_URL}"}}}`,
   },
   // A client the current known ClientId union doesn't include yet, asserted
   // as a plain string on purpose — proves the panel renders whatever
@@ -53,7 +53,7 @@ const DEEP_LINKS: Partial<Record<string, DeepLink[]>> = {
     {
       id: "cursor",
       label: "Open in Cursor",
-      href: "cursor://anysphere.cursor-deeplink/mcp/install?name=hire-me-mcp&config=stub",
+      href: "cursor://anysphere.cursor-deeplink/mcp/install?name=garusis.dev&config=stub",
     },
     { id: "vscode", label: "Open in VS Code", href: "vscode:mcp/install?stub" },
   ],
@@ -157,7 +157,7 @@ describe("ConnectPanel (#45)", () => {
     const cursorLink = screen.getByRole("link", { name: "Open in Cursor" });
     expect(cursorLink).toHaveAttribute(
       "href",
-      "cursor://anysphere.cursor-deeplink/mcp/install?name=hire-me-mcp&config=stub",
+      "cursor://anysphere.cursor-deeplink/mcp/install?name=garusis.dev&config=stub",
     );
     const vscodeLink = screen.getByRole("link", { name: "Open in VS Code" });
     expect(vscodeLink).toHaveAttribute("href", "vscode:mcp/install?stub");

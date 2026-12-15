@@ -10,6 +10,7 @@
  * transcript automatically at build time.
  */
 
+import { SITE_BRAND } from "../../src/lib/config/brand";
 import "server-only";
 import { getSkillEvidenceView } from "../../src/lib/content";
 
@@ -62,7 +63,7 @@ export function buildDemoTranscript(): DemoTranscriptData {
       {
         speaker: "Claude",
         text:
-          `Calling get-skill-evidence({ term: "${DEMO_SKILL_TERM}" }) on the hire-me-mcp ` +
+          `Calling get-skill-evidence({ term: "${DEMO_SKILL_TERM}" }) on the ${SITE_BRAND} ` +
           `server…\n\nYes — "${outcome.skill.name}" is a claimed skill ` +
           `(proficiency: ${outcome.skill.proficiency}), backed by ${sourceLabels.length} cited ` +
           `${plural}: ${sources}. Want the underlying highlight?`,

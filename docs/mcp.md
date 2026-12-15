@@ -1,6 +1,6 @@
 # Connect your AI assistant to this CV
 
-`hire-me-mcp` runs a public, anonymous [Model Context Protocol](https://modelcontextprotocol.io)
+`garusis.dev` runs a public, anonymous [Model Context Protocol](https://modelcontextprotocol.io)
 (MCP) server over Marcos Alvarez's real career data — profile, work history, projects, and skill
 evidence. Any MCP-compatible assistant (Claude, Cursor, or another client that speaks the MCP
 Streamable HTTP transport) can call it directly. There is no API key, no OAuth flow, and no
@@ -53,11 +53,12 @@ https://www.garusis.dev/api/mcp
 
 **Verified:** 2026-08-20, against the current [Claude Code MCP docs](https://code.claude.com/docs/en/mcp).
 
-Run from a terminal with the Claude Code CLI installed:
+Claude Code uses `garusis-dev` as the local alias because its CLI rejects dots in names.
+The server identifies itself as `garusis.dev`. Run this command in a terminal.
 
 <!-- BEGIN GENERATED: mcp-claude-code-snippet -->
 ```bash
-claude mcp add --transport http hire-me-mcp https://www.garusis.dev/api/mcp
+claude mcp add --transport http garusis-dev https://www.garusis.dev/api/mcp
 ```
 <!-- END GENERATED: mcp-claude-code-snippet -->
 
@@ -71,7 +72,7 @@ Add this to `.cursor/mcp.json` (project-level) or `~/.cursor/mcp.json` (global):
 ```json
 {
   "mcpServers": {
-    "hire-me-mcp": {
+    "garusis.dev": {
       "url": "https://www.garusis.dev/api/mcp"
     }
   }
@@ -179,7 +180,7 @@ curl -s https://www.garusis.dev/api/mcp \
 ```
 <!-- END GENERATED: mcp-curl-jsonrpc-snippet -->
 
-A healthy endpoint replies `HTTP 200` with a `result.serverInfo.name` of `"hire-me-mcp"`. Anything
+A healthy endpoint replies `HTTP 200` with a `result.serverInfo.name` of `"garusis.dev"`. Anything
 else (connection refused, a 5xx, or no `result` field) means the endpoint itself is down — that's
 a bug worth [reporting](https://github.com/garusis/hire-me-mcp/issues/new), not a client
 misconfiguration.

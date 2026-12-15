@@ -1,11 +1,8 @@
 /**
  * Slug derivation and lookup helpers shared by every content accessor's
- * list/detail pair and by `generateStaticParams`. Career-data entity ids are
- * already validated kebab-case (`packages/career-data`'s `idSchema`), so
- * `toSlug` is idempotent on real content today — it's kept as an explicit,
- * documented derivation step (rather than using `entry.id` directly)
- * so a future id format change can't silently produce unsafe route
- * segments.
+ * list/detail pair and by generateStaticParams. The public portfolio
+ * slug follows the brand, while its internal career-data ID stays stable
+ * for existing citations and search records.
  *
  * Imports `slugify` from `@hire-me-mcp/core`'s `./slugify` subpath, not its
  * default `.` export: the default barrel also re-exports
@@ -20,7 +17,7 @@ import { slugify } from "@hire-me-mcp/core/slugify";
 
 /** Derives a stable, URL-safe slug from a career-data entity's own `id`. */
 export function toSlug(id: string): string {
-  return slugify(id);
+  return id === "hire-me-mcp" ? "garusis-dev" : slugify(id);
 }
 
 /** A slug that resolved to a real item. */

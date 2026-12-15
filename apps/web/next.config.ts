@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return ["", "/opengraph-image"].map((suffix) => ({
+      source: `/projects/hire-me-mcp${suffix}`,
+      destination: `/projects/garusis-dev${suffix}`,
+      permanent: true,
+    }));
+  },
   // #235 — every HTML route here renders dynamically (the per-request CSP
   // nonce in `proxy.ts` forces it), and Next *streams* metadata on
   // dynamic routes for any user agent not matching `htmlLimitedBots`: the

@@ -18,6 +18,7 @@
  * same order, and that every description matches its real tool verbatim.
  */
 
+import { SITE_BRAND } from "../../src/lib/config/brand";
 import { getCvPresentationTool } from "./tools/get-cv-presentation";
 import { getExperienceTool } from "./tools/get-experience";
 import { getProfileTool } from "./tools/get-profile";
@@ -58,7 +59,7 @@ const REGISTERED_TOOLS = [
 ];
 
 const EXAMPLE_PROMPTS_BY_NAME: Record<string, string> = {
-  ping: "Ping the hire-me-mcp server to make sure the connection works.",
+  ping: `Ping the ${SITE_BRAND} server to make sure the connection works.`,
   "get-profile": "Who is Marcos Alvarez, and is he currently open to new roles?",
   "get-experience": "What has Marcos worked on since 2022? Walk me through his recent roles.",
   "search-projects": "Show me projects where Marcos used TypeScript or Kubernetes.",

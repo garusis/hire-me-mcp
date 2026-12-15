@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import { SITE_BRAND } from "../src/lib/config/brand";
 import { getRobotsIndexable, getSiteUrl } from "../src/lib/config/site-url";
 import { getProfileView, getWritingListView, listStoryParents } from "../src/lib/content";
 import { getRequestNonce } from "../src/lib/security/get-request-nonce";
@@ -15,10 +16,9 @@ import { bodyFont, displayFont, monoFont } from "./fonts";
 import "./globals.css";
 
 /**
- * Site-wide metadata defaults (#44): site name, title template, description
- * and Open Graph `siteName` all come from the profile view — the content
- * layer's own "who is this" record — rather than a hand-written string, so
- * they can't drift from `packages/career-data`. Every route below overrides
+ * Site-wide metadata defaults (#44): the title and description come from
+ * the profile. The Open Graph site name uses the public brand, including
+ * on individual pages via buildPageMetadata. Every route below overrides
  * `title`/`description` with its own `generateMetadata`; anything it
  * doesn't override (icons, `themeColor`, `metadataBase`, the default
  * `robots` directive) falls back to what's set here.
@@ -58,7 +58,7 @@ export function generateMetadata(): Metadata {
     },
     openGraph: {
       type: "website",
-      siteName: profile.name,
+      siteName: SITE_BRAND,
       title: shareTitle,
       description: shareDescription,
       locale: "en_US",

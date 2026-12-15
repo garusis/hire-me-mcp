@@ -1,3 +1,4 @@
+import { SITE_BRAND } from "../../../src/lib/config/brand";
 import { getCvView, getWritingListView } from "../../../src/lib/content";
 import { Container } from "../primitives/container";
 import { Link } from "../primitives/link";
@@ -28,7 +29,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <Container as="div" className={styles.inner}>
         <Link href="/" className={styles.brand} variant="quiet">
-          hire-me-mcp
+          {SITE_BRAND}
         </Link>
         <nav aria-label="Primary" className={styles.nav}>
           <SiteNavLink href="/">Home</SiteNavLink>

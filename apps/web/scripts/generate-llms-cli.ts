@@ -31,6 +31,7 @@ import {
   renderLlmsFullTxt,
   renderLlmsTxt,
 } from "../lib/llms/generate-llms";
+import { SERVER_NAME } from "../lib/mcp/connection-metadata";
 import { EXPECTED_TOOL_NAMES } from "../lib/mcp/tool-names";
 import { PRODUCTION_MCP_ENDPOINT_URL, PRODUCTION_SITE_URL } from "../src/lib/config/site-url";
 
@@ -45,8 +46,9 @@ function checkLlmsTxt(text: string): string[] {
   const errors: string[] = [];
   const lines = text.split("\n");
 
-  if (lines[0] !== "# hire-me-mcp") {
-    errors.push('llms.txt: first line must be the H1 "# hire-me-mcp"');
+  const heading = `# ${SERVER_NAME}`;
+  if (lines[0] !== heading) {
+    errors.push(`llms.txt: first line must be the H1 "${heading}"`);
   }
   if (lines.filter((line) => line.startsWith("# ")).length !== 1) {
     errors.push("llms.txt: must have exactly one H1");

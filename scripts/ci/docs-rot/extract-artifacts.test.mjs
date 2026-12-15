@@ -46,17 +46,17 @@ async function readBody(req) {
   return Buffer.concat(chunks).toString("utf-8");
 }
 
-function handleMcpRpc(rpc, res, tools) {
-  const result = rpc.method === "initialize" ? { serverInfo: { name: "hire-me-mcp" } } : { tools };
+function handleMcpRpc(rpc, res, tools, serverName) {
+  const result = rpc.method === "initialize" ? { serverInfo: { name: serverName } } : { tools };
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(JSON.stringify({ jsonrpc: "2.0", id: rpc.id, result }));
 }
 
-function handleMcpJson(res, origin, tools) {
+function handleMcpJson(res, origin, tools, serverName) {
   res.writeHead(200, { "Content-Type": "application/json" });
   res.end(
     JSON.stringify({
-      serverName: "hire-me-mcp",
+      serverName,
       transport: "streamable-http",
       auth: "none",
       endpointUrl: `${origin}/api/mcp`,
@@ -78,15 +78,19 @@ function handleLlmsFullTxt(res, tools) {
  * tool registry has already changed while the documented (production)
  * origin hasn't been deployed yet.
  */
-function startFixtureServer({ tools = TOOLS } = {}) {
+function startFixtureServer({
+  tools = TOOLS,
+  serverName = "garusis.dev",
+  rpcName = serverName,
+} = {}) {
   return new Promise((resolvePromise) => {
     const server = createServer(async (req, res) => {
       if (req.url === "/api/mcp" && req.method === "POST") {
-        handleMcpRpc(JSON.parse(await readBody(req)), res, tools);
+        handleMcpRpc(JSON.parse(await readBody(req)), res, tools, rpcName);
         return;
       }
       if (req.url === "/.well-known/mcp.json") {
-        handleMcpJson(res, `http://127.0.0.1:${server.address().port}`, tools);
+        handleMcpJson(res, `http://127.0.0.1:${server.address().port}`, tools, serverName);
         return;
       }
       if (req.url === "/llms-full.txt") {
@@ -111,12 +115,12 @@ function buildDocs(origin) {
     "<!-- END GENERATED: mcp-endpoint-url -->",
     "<!-- BEGIN GENERATED: mcp-claude-code-snippet -->",
     "```bash",
-    `claude mcp add --transport http hire-me-mcp ${endpointUrl}`,
+    `claude mcp add --transport http garusis-dev ${endpointUrl}`,
     "```",
     "<!-- END GENERATED: mcp-claude-code-snippet -->",
     "<!-- BEGIN GENERATED: mcp-cursor-vscode-snippet -->",
     "```json",
-    JSON.stringify({ mcpServers: { "hire-me-mcp": { url: endpointUrl } } }, null, 2),
+    JSON.stringify({ mcpServers: { "garusis.dev": { url: endpointUrl } } }, null, 2),
     "```",
     "<!-- END GENERATED: mcp-cursor-vscode-snippet -->",
     "<!-- BEGIN GENERATED: mcp-tool-table -->",
@@ -184,11 +188,11 @@ test("parseCurlCommand extracts url, headers and body", () => {
 
 test("parseClaudeCodeCommand extracts transport/name/url", () => {
   const parsed = parseClaudeCodeCommand(
-    "claude mcp add --transport http hire-me-mcp https://example.com/api/mcp",
+    "claude mcp add --transport http garusis-dev https://example.com/api/mcp",
   );
   assert.deepEqual(parsed, {
     transport: "http",
-    name: "hire-me-mcp",
+    name: "garusis-dev",
     url: "https://example.com/api/mcp",
   });
 });
@@ -294,7 +298,7 @@ test("runSnippetChecks checks the documented tool table against targetUrl, not t
     description: "search",
     examplePrompt: "search?",
   };
-  const prodServer = await startFixtureServer({ tools: TOOLS }); // no search-career yet
+  const prodServer = await startFixtureServer({ tools: TOOLS, serverName: "previous-brand" }); // no search-career yet
   const previewServer = await startFixtureServer({ tools: [...TOOLS, previewOnlyTool] });
   try {
     const prodOrigin = `http://127.0.0.1:${prodServer.address().port}`;
@@ -324,6 +328,56 @@ test("runSnippetChecks checks the documented tool table against targetUrl, not t
   } finally {
     prodServer.close();
     previewServer.close();
+  }
+});
+
+test("a stale server name fails on production even when the manifest matches it", async () => {
+  const server = await startFixtureServer({ serverName: "previous-brand" });
+  try {
+    const targetUrl = `http://127.0.0.1:${server.address().port}`;
+    const result = await runSnippetChecks({
+      targetUrl,
+      ...buildDocs(targetUrl),
+      checkClaudeCli: skipClaudeCli,
+    });
+    assert.equal(result.ok, false);
+    assert.ok(result.failures.some((failure) => failure.includes("garusis.dev")));
+  } finally {
+    server.close();
+  }
+});
+
+test("the deployed manifest must publish the branded server name", async () => {
+  const server = await startFixtureServer({ serverName: "wrong-service", rpcName: "garusis.dev" });
+  try {
+    const targetUrl = `http://127.0.0.1:${server.address().port}`;
+    const result = await runSnippetChecks({
+      targetUrl,
+      ...buildDocs(targetUrl),
+      checkClaudeCli: skipClaudeCli,
+    });
+    assert.equal(result.ok, false);
+    assert.ok(result.failures.some((failure) => failure.includes("wrong-service")));
+  } finally {
+    server.close();
+  }
+});
+
+test("a preview still verifies the documented production server against its own manifest", async () => {
+  const production = await startFixtureServer({ rpcName: "wrong-service" });
+  const preview = await startFixtureServer();
+  try {
+    const targetUrl = `http://127.0.0.1:${preview.address().port}`;
+    const result = await runSnippetChecks({
+      targetUrl,
+      ...buildDocs(`http://127.0.0.1:${production.address().port}`),
+      checkClaudeCli: skipClaudeCli,
+    });
+    assert.equal(result.ok, false);
+    assert.ok(result.failures.some((failure) => failure.includes("wrong-service")));
+  } finally {
+    production.close();
+    preview.close();
   }
 });
 

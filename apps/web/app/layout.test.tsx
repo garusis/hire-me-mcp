@@ -129,7 +129,7 @@ describe("generateMetadata", () => {
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
 
-  it("changing the stub profile changes the emitted title, description and OG site name", async () => {
+  it("uses the profile for the title and description while retaining the OG site brand", async () => {
     const view = profileView();
     view.profile.name = "Changed Name";
     view.profile.headline = "Changed Headline";
@@ -146,7 +146,7 @@ describe("generateMetadata", () => {
       template: "%s | Changed Name",
     });
     expect(metadata.description).toBe("Changed summary.");
-    expect(metadata.openGraph?.siteName).toBe("Changed Name");
+    expect(metadata.openGraph?.siteName).toBe("garusis.dev");
   });
 });
 

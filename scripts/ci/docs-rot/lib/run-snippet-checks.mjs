@@ -54,8 +54,24 @@ const VALID_JSON_TRANSPORT_TYPES = new Set([
   "streamableHttp",
 ]);
 
+const SERVER_NAME = "garusis.dev";
+
+// The literal curl command always calls production. During a rename, a
+// preview can advertise the new identity before production switches over.
+// Verify the live identity against its own manifest in that case. The
+// target deployment must always advertise the current name.
+async function expectedCurlServerName(endpoint, targetUrl) {
+  if (new URL(endpoint).origin === new URL(targetUrl).origin) return SERVER_NAME;
+  const response = await fetch(new URL("/.well-known/mcp.json", endpoint));
+  if (!response.ok) throw new Error(`Production manifest returned HTTP ${response.status}`);
+  const { serverName } = await response.json();
+  if (typeof serverName !== "string" || !serverName)
+    throw new Error("Missing production serverName");
+  return serverName;
+}
+
 /** Executes the documented raw curl healthcheck verbatim (AC: raw HTTP `initialize`). */
-async function checkCurlSnippet(docsMcp, documentedEndpoint, headers, reporter) {
+async function checkCurlSnippet(docsMcp, documentedEndpoint, targetUrl, headers, reporter) {
   const source = "docs/mcp.md#mcp-curl-jsonrpc-snippet";
   let curlParsed;
   try {
@@ -85,10 +101,11 @@ async function checkCurlSnippet(docsMcp, documentedEndpoint, headers, reporter) 
       throw new Error(`JSON-RPC error: ${JSON.stringify(message.error)}`);
     }
     const serverName = message.result?.serverInfo?.name;
-    if (serverName !== "hire-me-mcp") {
+    const expectedName = await expectedCurlServerName(documentedEndpoint, targetUrl);
+    if (serverName !== expectedName) {
       reporter.fail(
         source,
-        `initialize response serverInfo.name was "${serverName}", expected "hire-me-mcp".`,
+        `initialize response serverInfo.name was "${serverName}", expected "${expectedName}".`,
       );
     }
   } catch (error) {
@@ -226,6 +243,12 @@ async function fetchAndCheckMcpJson(targetUrl, headers, reporter) {
     return undefined;
   }
 
+  if (mcpJson.serverName !== SERVER_NAME) {
+    reporter.fail(
+      source,
+      `declares serverName "${mcpJson.serverName}", expected "${SERVER_NAME}".`,
+    );
+  }
   if (mcpJson.transport !== "streamable-http") {
     reporter.fail(source, `declares transport "${mcpJson.transport}", expected "streamable-http".`);
   }
@@ -332,7 +355,7 @@ export async function runSnippetChecks({
   }
   const documentedEndpoint = docsMcp.endpointUrl;
 
-  await checkCurlSnippet(docsMcp, documentedEndpoint, headers, reporter);
+  await checkCurlSnippet(docsMcp, documentedEndpoint, targetUrl, headers, reporter);
   const toolsListUrl = resolveToolsListUrl(targetUrl, documentedEndpoint);
   await checkToolsListAgainstReadme(readme, toolsListUrl, headers, reporter);
   checkClaudeCodeSnippet(readme, documentedEndpoint, checkClaudeCli, reporter);

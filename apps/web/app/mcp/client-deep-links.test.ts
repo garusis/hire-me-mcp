@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getDeepLinksForClient } from "./client-deep-links.js";
 
 const ENDPOINT_URL = "https://www.garusis.dev/api/mcp";
-const SERVER_NAME = "hire-me-mcp";
+const SERVER_NAME = "garusis.dev";
 
 /**
  * Deep links for adding this MCP server directly, verified against each

@@ -15,6 +15,7 @@ describe("SiteHeader", () => {
     render(<SiteHeader />);
     const header = screen.getByRole("banner");
     expect(header.querySelector("nav")).not.toBeNull();
+    expect(screen.getByRole("link", { name: "garusis.dev" })).toHaveAttribute("href", "/");
   });
 
   it("renders the theme toggle", () => {
