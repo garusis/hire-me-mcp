@@ -220,6 +220,21 @@ describe("PROMPT_SECTIONS", () => {
     expect(body).toMatch(/never describe .* as LLM accuracy/i);
   });
 
+  it("defaults to operational results and preserves a requested metric's full context (#322)", () => {
+    const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy");
+    const body = policy?.body.replace(/\s+/g, " ");
+    expect(body).toMatch(/unless the visitor asks for numbers.*concrete operational outcome/i);
+    expect(body).toMatch(/requested metric.*returned story.*whole result.*first sentence/i);
+    expect(body).toMatch(/use additional sentences.*preserve.*qualifications/i);
+    expect(body).not.toMatch(/70\s*%|seventy percent/i);
+  });
+
+  it("checks quoted numbers against the cited result before answering (#322)", () => {
+    const format = PROMPT_SECTIONS.find((section) => section.id === "citationFormat");
+    const body = format?.body.replace(/\s+/g, " ");
+    expect(body).toMatch(/before answering.*check each figure.*cited result.*limitations/i);
+  });
+
   it("carves a behavioral-story exception into the voice section's 'stop once answered' rule so a complete story can still be relayed (#307 decision 1a)", () => {
     const voice = PROMPT_SECTIONS.find((section) => section.id === "voice");
     expect(voice?.body).toMatch(/stop\s+once\s+the\s+question\s+is\s+answered/i);
