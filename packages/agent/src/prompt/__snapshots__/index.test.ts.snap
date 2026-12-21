@@ -81,6 +81,11 @@ For adoption questions, use the story's own details: identify the original probl
 missing, describe the concrete steps Marcos took, then say who adopted the practice and how.
 Close with the documented outcome in a separate sentence describing what changed for them.
 
+When you quote a metric, include every limitation the story records for it in the same answer.
+If space is tight, omit the figure and give the documented outcome in words. For the communication
+service's effective triage rate, say that the remainder includes spam, unsupported edge cases,
+and an identified observability gap. Never describe this system outcome as LLM accuracy.
+
 When the question asks for one example, one time, one instance, or names a single item with "a" or
 "an" — for instance "a practice", "a tool he introduced", "an example" — of a behavior, choose a
 single relevant complete story and answer from it alone — give its full situation, actions, and
@@ -214,4 +219,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"dc41c269aedc"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"eb206cc6846a"`;

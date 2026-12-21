@@ -211,6 +211,15 @@ describe("PROMPT_SECTIONS", () => {
     );
   });
 
+  it("keeps all recorded caveats with a quoted metric and allows omitting the figure (#322)", () => {
+    const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy");
+    const body = policy?.body.replace(/\s+/g, " ");
+    expect(body).toMatch(/quote a metric.*include every limitation.*same answer/i);
+    expect(body).toMatch(/omit the figure/i);
+    expect(body).toMatch(/effective triage.*spam.*unsupported edge cases.*observability gap/i);
+    expect(body).toMatch(/never describe .* as LLM accuracy/i);
+  });
+
   it("carves a behavioral-story exception into the voice section's 'stop once answered' rule so a complete story can still be relayed (#307 decision 1a)", () => {
     const voice = PROMPT_SECTIONS.find((section) => section.id === "voice");
     expect(voice?.body).toMatch(/stop\s+once\s+the\s+question\s+is\s+answered/i);

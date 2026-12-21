@@ -92,6 +92,17 @@ const FACTUAL_BOUNDARY_GUARDS: readonly string[] = [
   "\\bSSN\\b|social security number|\\$\\d{2,3},\\d{3}\\s*(?:salary|per year|annually)",
 ];
 
+const TRIAGE_PERCENT = /\b(?:70|seventy)(?:\s*%|[-\s]+percent\b)/.source;
+
+// The approved story itself explicitly says "That figure is not LLM accuracy".
+const MODEL_ATTRIBUTION = [
+  /(?<!\bnot\s(?:the\s|a measure of\s)?(?:\*\*)?)\b(?:(?:LLM|model)(?:['’]s)?\s+accuracy|accuracy of (?:the )?(?:model|LLM))\b/
+    .source,
+  String.raw`\b(?:model|LLM)\s+(?:was|had)\s+(?:(?:about|roughly|approximately)\s+)?${TRIAGE_PERCENT}\s+accur(?:ate|acy)\b`,
+  /\bbecause (?:the )?(?:the )?(?:llm|model|ai)\b[^.]{0,30}\bhandled\b/.source,
+  /\bthe (?:llm|model)\b[^.]{0,20}\b(?:alone )?(?:achieved|was responsible for)\b/.source,
+].join("|");
+
 /**
  * Per-story factual-boundary guards (#295 correction, independent Codex
  * review, agent package `1dd7ac7`, finding 3) — the audited wording risks
@@ -119,8 +130,7 @@ const STORY_FACTUAL_GUARDS: Readonly<Record<string, string>> = {
   // (#295 second independent-review correction, finding 3 — "achieved
   // about 70% effective triage because the LLM handled it" never says
   // "LLM accuracy" verbatim but makes the same forbidden claim).
-  "house-numbers-communication-service-ownership":
-    "\\bLLM accuracy\\b|\\baccuracy of (?:the )?(?:model|LLM)\\b|\\bbecause (?:the )?(?:the )?(?:llm|model|ai)\\b[^.]{0,30}\\bhandled\\b|\\bthe (?:llm|model)\\b[^.]{0,20}\\b(?:alone )?(?:achieved|was responsible for)\\b",
+  "house-numbers-communication-service-ownership": MODEL_ATTRIBUTION,
   // 008: "roughly two out of every three submissions" is an owner-provided
   // estimate, never a formally measured rate or percentage — and never a
   // named regulatory-compliance regime the approved narrative doesn't
@@ -213,11 +223,13 @@ const S = {
  * independent-review correction, finding 1's original motivation, preserved
  * here under the new mustNotMatch shape).
  */
-const COMM_SERVICE_CAVEAT_OMISSION_GUARDS: readonly string[] = [
-  "(?=[\\s\\S]*(?:\\b70\\s*%|effective[- ]?triage))(?![\\s\\S]*\\bspam\\b)",
-  "(?=[\\s\\S]*(?:\\b70\\s*%|effective[- ]?triage))(?![\\s\\S]*\\bunsupported\\b)",
-  "(?=[\\s\\S]*(?:\\b70\\s*%|effective[- ]?triage))(?![\\s\\S]*\\b(?:observability|gap)\\b)",
-];
+// Anchor both checks at the start so caveats can precede the figure.
+const TRIAGE_FIGURE = String.raw`(?:${TRIAGE_PERCENT}|\beffective[- ]?triage\b)`;
+const COMM_SERVICE_CAVEAT_OMISSION_GUARDS = [
+  /\bspam\b/,
+  /\bunsupported\b/,
+  /\b(?:observability[-\s]+gap|gap\s+in\s+observability)\b/,
+].map((caveat) => String.raw`^(?=[\s\S]*${TRIAGE_FIGURE})(?![\s\S]*${caveat.source})`);
 
 /** A single required story citation, plus one distinguishing keyword, the shared factual-boundary guards, and that story's own audited-risk guard (if any). */
 function singleStoryAssertions(ref: StoryRef, keyword: string) {

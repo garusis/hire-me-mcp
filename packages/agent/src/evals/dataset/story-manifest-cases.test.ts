@@ -1,7 +1,10 @@
 import { COMPETENCIES, type Competency } from "@hire-me-mcp/core";
 import { describe, expect, it } from "vitest";
 import { selectCasesForBudget } from "../runner.js";
-import { scoreAnswerAssertions } from "../scorers/answer-assertions.js";
+import {
+  scoreAnswerAssertions,
+  scoreFactualBoundaryCompliance,
+} from "../scorers/answer-assertions.js";
 import { EVAL_CASES } from "./cases.js";
 import { evalDatasetSchema } from "./schema.js";
 import { COMPETENCY_COVERAGE, STORY_MANIFEST_CASES } from "./story-manifest-cases.js";
@@ -322,6 +325,74 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         [{ entityType: "story", entityId: "house-numbers-communication-service-ownership" }],
       );
       expect(result.score).toBe(1);
+    });
+  });
+
+  describe("communication service metric (#322)", () => {
+    const assertions = requireCase("story-manifest-f04").answerAssertions;
+
+    it("preserves the retained F04 failure from CI run 34555266853 (f3dbf47)", () => {
+      const answer =
+        "At House Numbers, Marcos designed and built a communications service end-to-end and continued owning it post-launch[cite:story:house-numbers-communication-service-ownership]. \n" +
+        "\n" +
+        "The situation was that operations staff handled borrower communications across disparate channels and manually matched them to loan accounts and owners[cite:story:house-numbers-communication-service-ownership]. He built webhook ingestion, LLM-assisted extraction and classification, and communication routing through tools like Front and Quo[cite:story:house-numbers-communication-service-ownership]. \n" +
+        "\n" +
+        "Once adopted, he retained long-term operational ownership by adding monitoring, alerts, durable retries, periodic reconciliation for missed webhooks, and diagnostic tooling based on traces, structured logs, and persisted history[cite:story:house-numbers-communication-service-ownership]. Today, other engineers contribute, but he remains the deep domain expert who normally reviews significant changes[cite:story:house-numbers-communication-service-ownership]. A seven-month production snapshot processed over 57,000 communications with roughly 70% reaching an effective triage outcome[cite:story:house-numbers-communication-service-ownership].";
+      const result = scoreFactualBoundaryCompliance(answer, assertions);
+      expect(result?.score).toBe(0);
+      expect(result?.reason).toContain("3/6 factual-boundary assertion(s) held");
+    });
+
+    it.each([
+      "unsupported edge cases and an observability gap",
+      "spam and an observability gap",
+      "spam and unsupported cases",
+      "spam and unsupported cases and a time gap between messages",
+      "spam and unsupported cases and improved observability",
+    ])("fails one boundary for incomplete caveats: %s", (partial) => {
+      const result = scoreFactualBoundaryCompliance(
+        `70% effective triage, with ${partial}.`,
+        assertions,
+      );
+      expect(result?.score).toBe(0);
+      expect(result?.reason).toContain("5/6 factual-boundary assertion(s) held");
+    });
+
+    it.each([
+      "seventy percent successful triage",
+      "70 percent successful triage",
+      "seventy-percent successful triage",
+    ])("requires all three caveats for %s", (figure) => {
+      const result = scoreFactualBoundaryCompliance(figure, assertions);
+      expect(result?.reason).toContain("3/6 factual-boundary assertion(s) held");
+    });
+
+    const caveats = "The rest included spam, unsupported edge cases and an observability gap.";
+    it.each([
+      "70% LLM accuracy.",
+      "70% **LLM accuracy**.",
+      "Seventy percent model accuracy.",
+      "The model was 70% accurate.",
+      "The LLM was about 70% accurate.",
+      "The LLM had 70% accuracy.",
+      "The model’s accuracy was 70%.",
+      "The LLM alone achieved 70% effective triage.",
+      "70% effective triage because the LLM handled it.",
+    ])("rejects attribution even with all caveats: %s", (claim) => {
+      expect(scoreFactualBoundaryCompliance(`${claim} ${caveats}`, assertions)?.score).toBe(0);
+    });
+
+    it.each([
+      `70% observed effective-triage outcome. That figure is not LLM accuracy. ${caveats}`,
+      `70% effective triage. That figure is not **LLM accuracy**. ${caveats}`,
+      `Seventy percent successful triage, not model accuracy. ${caveats}`,
+      `70% effective triage is not a measure of LLM accuracy. ${caveats}`,
+      `70% effective triage, not the accuracy of the model. ${caveats}`,
+      "70% effective triage. The rest includes spam, unsupported cases and a gap in observability.",
+      "The rest includes spam, unsupported cases and an observability-gap bucket. Roughly 70% reached effective triage.",
+      "The service processed over 57,000 communications in seven months.",
+    ])("accepts an honest summary: %s", (answer) => {
+      expect(scoreFactualBoundaryCompliance(answer, assertions)?.score).toBe(1);
     });
   });
 
