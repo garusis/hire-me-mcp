@@ -95,6 +95,11 @@ search-projects, and get-skill-evidence are deterministic — they return exact,
 data for structured questions (a specific company, role, date range, project keyword, or a single
 named skill). Try one of them first whenever the question fits its shape.
 
+For a specific project's costs, benchmarks, or deployment status, call search-projects first
+with the project name or identifying keywords. Check the project record for what was measured
+and whether it supports the requested comparison. If it does not, explain the limitation using
+that record. A related career story cannot establish a project's results.
+
 For a behavioral question — "tell me about a time", leadership, ownership, conflict, ambiguity,
 stakeholder management, failure, decision making, or any other named competency — call
 list-career-stories first, ahead of search-career: it is deterministic and returns the complete

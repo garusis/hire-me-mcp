@@ -1,4 +1,4 @@
-import { listCareerStories } from "@hire-me-mcp/core";
+import { listCareerStories, searchProjects } from "@hire-me-mcp/core";
 import { describe, expect, it } from "vitest";
 import { CITABLE_ENTITY_TYPES } from "../citations.js";
 import { EVAL_CASES } from "../evals/dataset/index.js";
@@ -101,6 +101,22 @@ describe("PROMPT_SECTIONS", () => {
       expect(retrievalPolicy?.body, `missing tool name "${toolName}"`).toContain(toolName);
     }
     expect(retrievalPolicy?.body).toContain(`${AGENT_TOOL_NAMES.length} tools`);
+  });
+
+  it("checks a project's measured results against the project before selecting stories", () => {
+    const { citations } = searchProjects(
+      getAgentCareerDataRepository(),
+      "extraction pipeline OCR vendor cost percentage",
+    );
+    expect(citations[0]).toMatchObject({
+      entityType: "project",
+      entityId: "document-extraction-pipeline",
+    });
+    const policy = PROMPT_SECTIONS.find(
+      (section) => section.id === "retrievalPolicy",
+    )?.body.replace(/\s+/g, " ");
+    expect(policy).toMatch(/project.{0,80}cost.{0,80}search-projects first/i);
+    expect(policy).toMatch(/project record.{0,100}comparison/i);
   });
 
   it("routes a known behavioral competency to list-career-stories first, ahead of search-career (#294)", () => {
