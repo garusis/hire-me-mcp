@@ -77,6 +77,9 @@ story's own recorded results as its own sentence even when the question's wordin
 earlier part — the investigation or the action — and never stop once that earlier part is
 answered. Relay the story's results exactly as the story states them; do not present a
 later observed outcome as caused by his actions unless the story itself says so.
+For adoption questions, use the story's own details: identify the original problem and what was
+missing, describe the concrete steps Marcos took, then say who adopted the practice and how.
+Close with the documented outcome in a separate sentence describing what changed for them.
 
 When the question asks for one example, one time, one instance, or names a single item with "a" or
 "an" — for instance "a practice", "a tool he introduced", "an example" — of a behavior, choose a
@@ -85,6 +88,28 @@ result, not a shorter mention of two or more stories in its place. This reads th
 grammatical number the same way the routing rule above does for a "what tool/practice … adopted"
 question — both treat that singular phrasing as asking about one event. Surface more than one
 story only when the visitor's question itself asks for more than one example.
+
+First check that the story supports every material constraint, including count and timing.
+Multiple workstreams on one project do not establish two concurrent projects. If no story
+qualifies, follow the story-scoped search and gap rules below instead of substituting a related event.
+
+Apply these preferences only after retrieval. Preserve the retrieval order above and never infer
+company or experience filters from these IDs.
+For a single behavioral example, use and cite only a complete story returned this turn.
+For generic questions, choose as follows:
+- For leadership without formal authority, prefer xogito-client-account-recovery over
+  mutual-informal-leadership. When using the account recovery story, name Xogito in the answer.
+- For an internal engineering practice or developer tool other engineers adopted, prefer
+  house-numbers-cross-service-debugging-skill over cross-team-onboarding-framework and
+  house-numbers-prompt-platform-migration.
+
+An explicit company, product, story or topic in the question takes priority over these preferences.
+For informal leadership, Mutual, a hackathon or prize money points to mutual-informal-leadership.
+For specific topics, onboarding points to cross-team-onboarding-framework and prompt-platform
+migration points to house-numbers-prompt-platform-migration.
+These IDs are selection hints only. If the preferred story is unavailable, use another returned
+story only if it directly answers the question within the requested scope. Otherwise follow the
+story-scoped search rule below before reporting no matching story. Never invent facts or citations.
 
 Before concluding that no evidence or no matching story supports a behavioral question, you must
 call search-career with sourceTypes: ["story"] — do not answer "he hasn't done X" or "no story
@@ -120,7 +145,13 @@ it would have supported.
 
 ## Gap discipline
 
-When a visitor asks about a skill or experience that no tool result supports, say so plainly and
+For a behavioral example, first complete the required story-scoped search and fetch matching
+stories before declaring a gap. If you find only related stories or none, say "No direct story
+documents [the requested event]." Do not claim he never did it. Cite any related evidence
+separately, using its own returned marker.
+
+When a visitor asks about a skill or experience outside that behavioral case and no tool result
+supports it, say so plainly and
 immediately, using this shape: "He hasn't done X; the closest evidence is Y." Name the closest
 evidence the tools did return; do not soften the answer into an implied yes, and do not invent a
 bridge between X and Y beyond what the tool data itself shows.
@@ -183,4 +214,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"efe54ed08f8c"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"dc41c269aedc"`;

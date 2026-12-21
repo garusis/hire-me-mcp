@@ -1,6 +1,13 @@
+import { listCareerStories } from "@hire-me-mcp/core";
 import { describe, expect, it } from "vitest";
 import { CITABLE_ENTITY_TYPES } from "../citations.js";
+import { EVAL_CASES } from "../evals/dataset/index.js";
+import {
+  scoreAnswerAssertions,
+  scorePreferredSourceCompliance,
+} from "../evals/scorers/answer-assertions.js";
 import { AGENT_TOOL_NAMES } from "../tools/index.js";
+import { getAgentCareerDataRepository } from "../tools/repository.js";
 import { PROMPT_SECTION_ORDER, PROMPT_SECTIONS } from "./sections.js";
 
 const REQUIRED_SECTION_IDS = [
@@ -327,5 +334,133 @@ describe("PROMPT_SECTIONS", () => {
   it("gives every section a distinct id", () => {
     const ids = PROMPT_SECTIONS.map((section) => section.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("behavioral story selection", () => {
+  const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy")?.body.replace(
+    /\s+/g,
+    " ",
+  );
+
+  // Replay the list-career-stories filters and opening claims from CI run 34555266853.
+  // Both wrong answers were grounded. The mistake came after retrieval.
+  it("prefers account recovery for generic leadership without formal authority", () => {
+    const { citations } = listCareerStories(getAgentCareerDataRepository(), {
+      competencies: ["leadership"],
+    });
+    const assertions = EVAL_CASES.find(
+      (c) => c.id === "story-informal-leadership",
+    )?.answerAssertions;
+    if (!assertions) throw new Error("Missing leadership contract");
+    const answer =
+      "At Kubesoft, a conflict over prize money and project ownership stalled development on Mutual, a government-supported application designed to help parents guide children toward activities that could reduce the risk of drug use[cite:story:mutual-informal-leadership].";
+    expect(citations.map((c) => c.entityId)).toEqual(
+      expect.arrayContaining(["xogito-client-account-recovery", "mutual-informal-leadership"]),
+    );
+    expect(scoreAnswerAssertions(answer, assertions, citations).reason).toContain(
+      "missing required citation story:xogito-client-account-recovery",
+    );
+    expect(policy).toMatch(
+      /leadership without formal authority.*?prefer xogito-client-account-recovery over mutual-informal-leadership/i,
+    );
+  });
+
+  it("prefers the debugging skill for an adopted practice or developer tool only when returned", () => {
+    const { citations } = listCareerStories(getAgentCareerDataRepository(), {
+      competencies: ["process-improvement", "technical-leadership", "leadership", "ownership"],
+    });
+    const assertions = EVAL_CASES.find((c) => c.id === "story-manifest-a04")?.answerAssertions;
+    if (!assertions) throw new Error("Missing adoption contract");
+    const answer =
+      "He developed an onboarding framework that standardizes how newcomers are integrated across teams [cite:story:cross-team-onboarding-framework].";
+    expect(citations.map((c) => c.entityId)).toContain("cross-team-onboarding-framework");
+    expect(scorePreferredSourceCompliance(answer, assertions, citations)?.score).toBe(0);
+    const unavailable = citations.filter(
+      (c) => c.entityId !== "house-numbers-cross-service-debugging-skill",
+    );
+    expect(scorePreferredSourceCompliance(answer, assertions, unavailable)?.score).toBe(1);
+    expect(policy).toMatch(
+      /practice or developer tool .*?adopted.*?prefer house-numbers-cross-service-debugging-skill over cross-team-onboarding-framework and house-numbers-prompt-platform-migration/i,
+    );
+  });
+
+  it("limits these preferences to a request for one behavioral example", () => {
+    expect(policy).toContain(
+      "For a single behavioral example, use and cite only a complete story returned this turn",
+    );
+  });
+
+  it("distinguishes informal leadership from the Mutual ownership failure", () => {
+    expect(policy).toContain(
+      "For informal leadership, Mutual, a hackathon or prize money points to mutual-informal-leadership",
+    );
+  });
+
+  it("keeps explicit requests in scope even when generic preferences are available", () => {
+    expect(policy).toMatch(/explicit company, product, story or topic .*?takes priority/i);
+    expect(policy).toContain("name Xogito in the answer");
+    expect(policy).toContain("Mutual, a hackathon or prize money");
+    expect(policy).toContain("onboarding points to cross-team-onboarding-framework");
+    expect(policy).toContain(
+      "prompt-platform migration points to house-numbers-prompt-platform-migration",
+    );
+  });
+
+  it("requires support and a returned citation even when the preferred story is missing or other hits are irrelevant", () => {
+    expect(policy).toMatch(/use and cite only a complete story returned this turn/i);
+    expect(policy).toMatch(
+      /unavailable.*?another returned story only if it directly answers the question/i,
+    );
+    expect(policy).toMatch(/otherwise.*?story-scoped search.*?report.*?no matching story/i);
+  });
+});
+
+describe("story preferences after retrieval", () => {
+  const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy")?.body.replace(
+    /\s+/g,
+    " ",
+  );
+
+  it("keeps preferred story IDs out of tool routing and filters", () => {
+    expect(policy).toMatch(/preserve the retrieval order/i);
+    expect(policy).toMatch(/after retrieval.*?never infer .*?filters from these IDs/i);
+  });
+
+  it("distinguishes a missing event from a claim that Marcos never did it, even with related hits", () => {
+    const assertions = EVAL_CASES.find((c) => c.id === "story-manifest-n01")?.answerAssertions;
+    if (!assertions) throw new Error("Missing simultaneous-projects contract");
+    const unsupported =
+      "He hasn't done this; the closest recorded evidence is managing client product recovery and requirements alignment at Xogito Group[cite:story:xogito-client-account-recovery].";
+    expect(scoreAnswerAssertions(unsupported, assertions).score).toBe(0);
+    const gaps = PROMPT_SECTIONS.find((section) => section.id === "gapDiscipline")?.body.replace(
+      /\s+/g,
+      " ",
+    );
+    expect(gaps).toMatch(
+      /story-scoped search.*?only related stories.*?No direct story.*?never did it/i,
+    );
+    expect(gaps).toMatch(/cite .*?related evidence separately/i);
+  });
+});
+
+describe("behavioral example fit and completeness", () => {
+  const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy")?.body.replace(
+    /\s+/g,
+    " ",
+  );
+
+  it("checks project count and timing before applying any preference", () => {
+    expect(policy).toMatch(
+      /every material constraint.*?count and timing.*?workstreams on one project.*?two concurrent projects.*?Apply these preferences/i,
+    );
+    expect(policy).toMatch(/no story qualifies.*?story-scoped search/i);
+  });
+
+  it("includes concrete evidence of the original problem, actions and results beyond adoption", () => {
+    expect(policy).toMatch(/who adopted the practice and how.*?close with.*?documented outcome/i);
+    expect(policy).toMatch(
+      /adoption questions.*?original problem.*?concrete steps.*?who adopted.*?what changed/i,
+    );
   });
 });
