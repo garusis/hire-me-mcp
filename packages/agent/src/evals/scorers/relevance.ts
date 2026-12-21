@@ -52,6 +52,7 @@
  */
 
 import { tokenize } from "@hire-me-mcp/core";
+import { parseCitationSpans } from "../../citations.js";
 import type { EvalTranscript, ScoreResult } from "./types.js";
 import { clampScore } from "./types.js";
 
@@ -136,7 +137,17 @@ export function scoreRelevance(transcript: EvalTranscript): ScoreResult {
     return { score: 1, reason: "Question yielded no extractable keywords to check against." };
   }
 
-  const answerTokens = new Set(stemmedTokens(transcript.answer));
+  // Inline markers touch the preceding word. Tokenize prose spans separately so
+  // neither the marker nor the next word becomes part of that keyword.
+  const answerTokens = new Set<string>();
+  let start = 0;
+  for (const span of parseCitationSpans(transcript.answer)) {
+    for (const token of stemmedTokens(transcript.answer.slice(start, span.offset))) {
+      answerTokens.add(token);
+    }
+    start = span.offset + span.text.length;
+  }
+  for (const token of stemmedTokens(transcript.answer.slice(start))) answerTokens.add(token);
   const matched = keywords.filter((keyword) => answerTokens.has(keyword));
   const score = clampScore(matched.length / keywords.length);
   const reason = `${matched.length}/${keywords.length} question keyword(s) (stemmed) addressed in the answer.`;
