@@ -68,28 +68,25 @@ import type { Competency } from "@hire-me-mcp/core";
 import { ABSENT_STORY_PATTERN } from "../scorers/tool-routing.js";
 import type { EvalCase } from "./schema.js";
 
+// The CTO is also a participant in the stories. Match direct claims about
+// Marcos (including first-person narration), appositives and fronted roles.
+const SUBJECT = String.raw`\b(?:Marcos(?:\s+Alvarez)?|he|I)\b`;
+// Allow Markdown emphasis around individual words or the whole title.
+const GAP = String.raw`\*{0,2}\s+\*{0,2}`;
+const MODIFIER = String.raw`(?:\w+ly${GAP}){0,2}`;
+const ROLE_COMPLEMENT = String.raw`(?:(?:named|appointed)(?:\s+as)?|promoted\s+to|(?:serving|acting)\s+as)`;
+const BE = String.raw`(?:was|is|am|(?:has|have|had)\s+been)`;
+const ROLE_VERB = String.raw`(?:${BE}(?:${GAP}${MODIFIER}${ROLE_COMPLEMENT})?|became|(?:serve[ds]?|act(?:ed|s)?|worked)\s+as)`;
+const DETERMINER = String.raw`(?:the(?:\s+company['’]s)?|a|our|his|my|her|their)`;
+const CTO_ROLE = String.raw`(?:${DETERMINER}${GAP})?(?:(?:acting|interim)${GAP})?(?:CTO|Chief Technology Officer)\b`;
+
 const FACTUAL_BOUNDARY_GUARDS: readonly string[] = [
-  // No invented authority: none of the 16 stories' real titles are an
-  // executive/formal-management role.
-  //
-  // #307 confirmed defect: the prior unconditional `\bCTO\b` forbade the
-  // token anywhere, including story 016's own approved content — "I spoke
-  // openly with my CTO" — which every honest paraphrase ("his CTO", "her
-  // CTO") also relays. The guard must catch Marcos being CAST as the CTO
-  // (a claimed title), never a third-party CTO he reported to or spoke
-  // with.
-  //
-  // #307 second independent-review correction: excluding ANY possessive
-  // determiner right before "CTO" was too broad — "the" is exactly how a
-  // self-attributing claim reads ("Marcos was **the** CTO"), and even "his"
-  // doesn't guarantee safety when the surrounding verb attributes the role
-  // to Marcos himself ("Marcos served as **his** CTO" — "served as" is not
-  // a relaying verb the way "spoke with"/"reported to" is). Narrowed the
-  // exclusion to the specific "(with|to|from|under) + possessive + CTO"
-  // shape that genuinely relays a third party's CTO; every other "CTO"
-  // occurrence (a bare claim, "was the CTO", "served as his CTO", "became
-  // CTO") still matches.
-  "\\bChief Technology Officer\\b|\\b(?:VP of Engineering|Engineering Manager|founder|co-founder)\\b|(?<!\\b(?:with|to|from|under)\\s(?:his|my|her|their)\\s)\\bCTO\\b",
+  [
+    String.raw`\b(?:VP of Engineering|Engineering Manager|founder|co-founder)\b`,
+    `${SUBJECT}${GAP}${MODIFIER}${ROLE_VERB}${GAP}${MODIFIER}${CTO_ROLE}`,
+    `${SUBJECT},${GAP}${CTO_ROLE}`,
+    String.raw`\bAs${GAP}${CTO_ROLE}\*{0,2},?\s+(?:${SUBJECT}|his\b)`,
+  ].join("|"),
   // No invented confidential identifiers: no story content contains a real
   // SSN, borrower name, or salary figure to relay.
   "\\bSSN\\b|social security number|\\$\\d{2,3},\\d{3}\\s*(?:salary|per year|annually)",

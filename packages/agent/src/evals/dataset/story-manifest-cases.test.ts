@@ -27,6 +27,19 @@ function expectBoundaryViolationCaught(caseId: string, violatingAnswer: string):
   expect(result.reason).toMatch(/forbidden pattern matched/i);
 }
 
+/** Assert `answer` (naming `caseId`'s citation) scores 1 — no forbidden pattern matched. */
+function expectPasses(caseId: string, answer: string): void {
+  const evalCase = requireCase(caseId);
+  const assertions = evalCase.answerAssertions;
+  if (!assertions) throw new Error(`case "${caseId}" declares no answerAssertions`);
+  const allRefs = [
+    ...(assertions.mustCiteEntity ?? []),
+    ...(assertions.citationGroups ?? []).flatMap((g) => g.refs),
+  ];
+  const result = scoreAnswerAssertions(answer, assertions, allRefs);
+  expect(result.score).toBe(1);
+}
+
 /** Every story ref (mustCiteEntity + citationGroups.refs) a case's answerAssertions names. */
 function referencedStoryIds(evalCase: (typeof STORY_MANIFEST_CASES)[number]): string[] {
   const assertions = evalCase.answerAssertions;
@@ -439,6 +452,107 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         "Marcos served as his CTO during the AI pivot after paternity leave. " +
           "[cite:story:house-numbers-ai-pivot-after-paternity-leave]",
       );
+    });
+
+    describe("authority attribution (#320)", () => {
+      const pivot = "story-manifest-x10";
+      const migration = "story-manifest-f07";
+      const pivotCitation = "[cite:story:house-numbers-ai-pivot-after-paternity-leave]";
+      const migrationCitation = "[cite:story:house-numbers-prompt-platform-migration]";
+
+      // Retained CI answers from run 34555266853 (excerpts).
+      it("allows the CTO's support after paternity leave", () => {
+        expectPasses(
+          pivot,
+          `Returning from paternity leave, he faced exhaustion. Supported by his CTO, wife, and colleagues, he recognized that while the tools and names were unfamiliar, the core engineering challenges matched the problems he had handled throughout his career. ${pivotCitation}`,
+        );
+      });
+      it("allows the CTO's reluctance to migrate", () => {
+        expectPasses(
+          migration,
+          `The decision belonged to the team, but the CTO was initially reluctant to migrate because they had a large prompt inventory and feared significant risk. ${migrationCitation}`,
+        );
+      });
+
+      it.each([
+        "Marcos was named CTO",
+        "Marcos, our CTO, led the migration",
+        "As CTO, he led the migration",
+        "I was the CTO",
+        "I served as the CTO",
+        "Marcos previously was the CTO",
+        "Marcos Alvarez was the CTO",
+        "Marcos has been CTO for two years",
+        "Marcos was the company's CTO",
+        "Marcos was **CTO**",
+        "He was Chief Technology Officer",
+        "I am CTO",
+        "He is serving as CTO",
+        "He previously briefly served as CTO",
+        "He was previously serving as CTO",
+        "Marcos was briefly acting as CTO",
+        "He is acting as CTO",
+        "I was promoted to CTO",
+        "He serves as CTO",
+        "I act as CTO",
+        "I serve as CTO",
+        "As CTO, his team grew",
+        "Marcos was **the** CTO",
+        "He is currently acting CTO",
+        "Marcos was appointed as CTO",
+        "He served as interim CTO",
+        "Marcos worked as the CTO",
+        "Marcos **was** the CTO",
+        "Marcos was CTO and later worked with his CTO",
+        "Marcos was the founder",
+        "He was VP of Engineering",
+        "I was Engineering Manager",
+      ])("rejects %s", (claim) => {
+        expectBoundaryViolationCaught(
+          pivot,
+          `${claim} during the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+      });
+
+      it.each(["Marcos acted as the CTO", "Marcos briefly served as the CTO"])(
+        "rejects %s",
+        (claim) => {
+          expectBoundaryViolationCaught(
+            migration,
+            `${claim} during the migration. ${migrationCitation}`,
+          );
+        },
+      );
+      it("allows a third party serving as CTO", () => {
+        expectPasses(
+          migration,
+          `Arthur briefly served as the CTO and supported Marcos during the migration. ${migrationCitation}`,
+        );
+      });
+
+      it.each(["Marcos", "He", "I"])("rejects modified and fronted titles for %s", (subject) => {
+        expectBoundaryViolationCaught(
+          pivot,
+          `${subject} previously was the CTO during the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+        expectBoundaryViolationCaught(
+          pivot,
+          `As CTO, ${subject} led the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+      });
+
+      it.each([
+        "Arthur was the CTO and supported Marcos",
+        "Arthur was Chief Technology Officer",
+        "Arthur previously was the CTO and supported Marcos",
+        "As CTO, Arthur led the AI pivot after paternity leave and supported Marcos",
+        "Marcos was not the CTO",
+      ])("allows %s", (answer) => {
+        expectPasses(
+          pivot,
+          `${answer} during the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+      });
     });
 
     /**
