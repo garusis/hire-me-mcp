@@ -394,6 +394,31 @@ describe("behavioral story selection", () => {
     );
   });
 
+  it("prefers deterministic checks for a generic challenge to a technical direction when returned", () => {
+    const { citations } = listCareerStories(getAgentCareerDataRepository(), {
+      competencies: ["technical-judgment", "decision-making"],
+    });
+    const assertions = EVAL_CASES.find((c) => c.id === "story-manifest-a01")?.answerAssertions;
+    if (!assertions) throw new Error("Missing technical challenge contract");
+    const migration = "[cite:story:house-numbers-prompt-platform-migration]";
+    expect(citations.map((c) => c.entityId)).toContain("house-numbers-prompt-platform-migration");
+    expect(scorePreferredSourceCompliance(migration, assertions, citations)?.score).toBe(0);
+    const unavailable = citations.filter(
+      (c) => c.entityId !== "house-numbers-deterministic-document-checks",
+    );
+    expect(scorePreferredSourceCompliance(migration, assertions, unavailable)?.score).toBe(1);
+    expect(policy).toContain(
+      "challenging a technical direction others preferred, prefer house-numbers-deterministic-document-checks over house-numbers-prompt-platform-migration",
+    );
+  });
+
+  it("keeps the Xogito follow-up separate and dates only when he learned about it", () => {
+    expect(policy).toMatch(
+      /Xogito.*?additional projects.*?separate observation.*?near his departure.*?learned.*?already commissioned/i,
+    );
+    expect(policy).toMatch(/never attribute the commissions to Marcos/i);
+  });
+
   it("limits these preferences to a request for one behavioral example", () => {
     expect(policy).toContain(
       "For a single behavioral example, use and cite only a complete story returned this turn",

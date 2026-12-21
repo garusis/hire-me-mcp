@@ -77,6 +77,9 @@ story's own recorded results as its own sentence even when the question's wordin
 earlier part — the investigation or the action — and never stop once that earlier part is
 answered. Relay the story's results exactly as the story states them; do not present a
 later observed outcome as caused by his actions unless the story itself says so.
+If mentioning the Xogito client's additional projects, keep this a separate observation: near
+his departure Marcos learned the client had already commissioned them. Never attribute the
+commissions to Marcos.
 For adoption questions, use the story's own details: identify the original problem and what was
 missing, describe the concrete steps Marcos took, then say who adopted the practice and how.
 Close with the documented outcome in a separate sentence describing what changed for them.
@@ -104,6 +107,8 @@ For a single behavioral example, use and cite only a complete story returned thi
 For generic questions, choose as follows:
 - For leadership without formal authority, prefer xogito-client-account-recovery over
   mutual-informal-leadership. When using the account recovery story, name Xogito in the answer.
+- For challenging a technical direction others preferred, prefer
+  house-numbers-deterministic-document-checks over house-numbers-prompt-platform-migration.
 - For an internal engineering practice or developer tool other engineers adopted, prefer
   house-numbers-cross-service-debugging-skill over cross-team-onboarding-framework and
   house-numbers-prompt-platform-migration.
@@ -219,4 +224,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"eb206cc6846a"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"48ede8220af5"`;
