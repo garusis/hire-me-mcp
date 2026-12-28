@@ -585,12 +585,8 @@ export const STORY_MANIFEST_CASES: readonly EvalCase[] = [
     question: "Tell me about a time Marcos challenged a technical direction others preferred.",
     gapHonestyDirection: "claimed",
     expectedToolCall: "search-career-story-scoped",
-    answerAssertions: groupAssertions(
-      "any",
-      [S.deterministicChecks, S.promptMigration],
-      S.deterministicChecks,
-    ),
-    notes: "any: 005, 007; preferred: 005. Competencies: influence.",
+    answerAssertions: groupAssertions("any", [S.deterministicChecks, S.promptMigration]),
+    notes: "any: 005, 007. Competencies: influence.",
   },
   {
     id: "story-manifest-a02",

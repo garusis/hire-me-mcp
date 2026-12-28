@@ -425,22 +425,16 @@ describe("behavioral story selection", () => {
     );
   });
 
-  it("prefers deterministic checks for a generic challenge to a technical direction when returned", () => {
+  it("leaves both technical challenge stories eligible without ranking them", () => {
     const { citations } = listCareerStories(getAgentCareerDataRepository(), {
       competencies: ["technical-judgment", "decision-making"],
     });
-    const assertions = EVAL_CASES.find((c) => c.id === "story-manifest-a01")?.answerAssertions;
-    if (!assertions) throw new Error("Missing technical challenge contract");
-    const migration = "[cite:story:house-numbers-prompt-platform-migration]";
-    expect(citations.map((c) => c.entityId)).toContain("house-numbers-prompt-platform-migration");
-    expect(scorePreferredSourceCompliance(migration, assertions, citations)?.score).toBe(0);
-    const unavailable = citations.filter(
-      (c) => c.entityId !== "house-numbers-deterministic-document-checks",
-    );
-    expect(scorePreferredSourceCompliance(migration, assertions, unavailable)?.score).toBe(1);
-    expect(policy).toContain(
-      "challenging a technical direction others preferred, prefer house-numbers-deterministic-document-checks over house-numbers-prompt-platform-migration",
-    );
+    const checks = "house-numbers-deterministic-document-checks";
+    const migration = "house-numbers-prompt-platform-migration";
+    expect(citations.map((c) => c.entityId)).toEqual(expect.arrayContaining([checks, migration]));
+    expect(policy).not.toContain(checks);
+    expect(policy).not.toContain("challenging a technical direction others preferred");
+    expect(policy).toContain(`prompt-platform migration points to ${migration}`);
   });
 
   it("keeps the Xogito follow-up separate and dates only when he learned about it", () => {

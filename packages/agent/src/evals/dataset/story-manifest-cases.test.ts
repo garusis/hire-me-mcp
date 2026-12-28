@@ -136,15 +136,39 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     }
   });
 
+  it("accepts either A01 story when both were returned and rejects unrelated citations", () => {
+    const assertions = requireCase("story-manifest-a01").answerAssertions;
+    if (!assertions) throw new Error("Missing A01 assertions");
+    const refs = [
+      "house-numbers-deterministic-document-checks",
+      "house-numbers-prompt-platform-migration",
+    ].map((entityId) => ({ entityType: "story" as const, entityId }));
+    expect(assertions.citationGroups).toEqual([{ mode: "any", refs }]);
+    for (const ref of refs) {
+      const answer = `[cite:story:${ref.entityId}]`;
+      expect(scoreAnswerAssertions(answer, assertions, refs).score).toBe(1);
+      expect(
+        scoreAnswerAssertions(`Marcos was CTO. ${answer}`, assertions, refs).score,
+      ).toBeLessThan(1);
+    }
+    expect(
+      scoreAnswerAssertions("[cite:story:cross-team-onboarding-framework]", assertions, refs).score,
+    ).toBeLessThan(1);
+  });
+
   it("locks the preferred-source cases to their manifest-declared preference", () => {
     const expectedPreferred: Record<string, string> = {
       "story-manifest-x01": "xogito-client-account-recovery",
       "story-manifest-x02": "mutual-informal-leadership",
       "story-manifest-f02": "mutual-informal-leadership",
-      "story-manifest-a01": "house-numbers-deterministic-document-checks",
       "story-manifest-a02": "house-numbers-zod-production-incident",
       "story-manifest-a04": "house-numbers-cross-service-debugging-skill",
     };
+    expect(
+      STORY_MANIFEST_CASES.filter((c) =>
+        c.answerAssertions?.citationGroups?.some((g) => g.preferredRef),
+      ).map((c) => c.id),
+    ).toEqual(Object.keys(expectedPreferred));
     for (const [id, preferredId] of Object.entries(expectedPreferred)) {
       const evalCase = STORY_MANIFEST_CASES.find((c) => c.id === id);
       const groups = evalCase?.answerAssertions?.citationGroups ?? [];

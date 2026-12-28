@@ -117,8 +117,6 @@ For a single behavioral example, use and cite only a complete story returned thi
 For generic questions, choose as follows:
 - For leadership without formal authority, prefer xogito-client-account-recovery over
   mutual-informal-leadership. When using the account recovery story, name Xogito in the answer.
-- For challenging a technical direction others preferred, prefer
-  house-numbers-deterministic-document-checks over house-numbers-prompt-platform-migration.
 - For an internal engineering practice or developer tool other engineers adopted, prefer
   house-numbers-cross-service-debugging-skill over cross-team-onboarding-framework and
   house-numbers-prompt-platform-migration.
@@ -238,4 +236,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"32c411df5dfb"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"707aa9fc582c"`;
