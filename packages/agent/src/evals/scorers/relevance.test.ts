@@ -2,6 +2,24 @@ import { describe, expect, it } from "vitest";
 import { scoreRelevance } from "./relevance.js";
 
 describe("scoreRelevance", () => {
+  it.each([
+    "deployed[cite:project:document-extraction-pipeline].",
+    "deployed [cite:project:document-extraction-pipeline].",
+    "deployed[cite:project:document-extraction-pipeline#status][cite:story:example].",
+  ])("keeps the preceding word in %s", (answer) => {
+    expect(scoreRelevance({ question: "Was it deployed?", answer, toolCitations: [] }).score).toBe(
+      1,
+    );
+  });
+
+  it("scores prose on both sides of a citation without counting metadata", () => {
+    const answer = "production[cite:project:sample]costs [cite:invalid:foo vendor bar]";
+    expect(scoreRelevance({ question: "production costs", answer, toolCitations: [] }).score).toBe(
+      1,
+    );
+    expect(scoreRelevance({ question: "vendor", answer, toolCitations: [] }).score).toBe(0);
+  });
+
   it("scores an answer that addresses the question's own terms high", () => {
     const result = scoreRelevance({
       question: "What has he built with Kubernetes and Docker?",

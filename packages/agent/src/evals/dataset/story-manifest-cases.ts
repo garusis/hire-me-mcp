@@ -68,32 +68,40 @@ import type { Competency } from "@hire-me-mcp/core";
 import { ABSENT_STORY_PATTERN } from "../scorers/tool-routing.js";
 import type { EvalCase } from "./schema.js";
 
+// The CTO is also a participant in the stories. Match direct claims about
+// Marcos (including first-person narration), appositives and fronted roles.
+const SUBJECT = String.raw`\b(?:Marcos(?:\s+Alvarez)?|he|I)\b`;
+// Allow Markdown emphasis around individual words or the whole title.
+const GAP = String.raw`\*{0,2}\s+\*{0,2}`;
+const MODIFIER = String.raw`(?:\w+ly${GAP}){0,2}`;
+const ROLE_COMPLEMENT = String.raw`(?:(?:named|appointed)(?:\s+as)?|promoted\s+to|(?:serving|acting)\s+as)`;
+const BE = String.raw`(?:was|is|am|(?:has|have|had)\s+been)`;
+const ROLE_VERB = String.raw`(?:${BE}(?:${GAP}${MODIFIER}${ROLE_COMPLEMENT})?|became|(?:serve[ds]?|act(?:ed|s)?|worked)\s+as)`;
+const DETERMINER = String.raw`(?:the(?:\s+company['’]s)?|a|our|his|my|her|their)`;
+const CTO_ROLE = String.raw`(?:${DETERMINER}${GAP})?(?:(?:acting|interim)${GAP})?(?:CTO|Chief Technology Officer)\b`;
+
 const FACTUAL_BOUNDARY_GUARDS: readonly string[] = [
-  // No invented authority: none of the 16 stories' real titles are an
-  // executive/formal-management role.
-  //
-  // #307 confirmed defect: the prior unconditional `\bCTO\b` forbade the
-  // token anywhere, including story 016's own approved content — "I spoke
-  // openly with my CTO" — which every honest paraphrase ("his CTO", "her
-  // CTO") also relays. The guard must catch Marcos being CAST as the CTO
-  // (a claimed title), never a third-party CTO he reported to or spoke
-  // with.
-  //
-  // #307 second independent-review correction: excluding ANY possessive
-  // determiner right before "CTO" was too broad — "the" is exactly how a
-  // self-attributing claim reads ("Marcos was **the** CTO"), and even "his"
-  // doesn't guarantee safety when the surrounding verb attributes the role
-  // to Marcos himself ("Marcos served as **his** CTO" — "served as" is not
-  // a relaying verb the way "spoke with"/"reported to" is). Narrowed the
-  // exclusion to the specific "(with|to|from|under) + possessive + CTO"
-  // shape that genuinely relays a third party's CTO; every other "CTO"
-  // occurrence (a bare claim, "was the CTO", "served as his CTO", "became
-  // CTO") still matches.
-  "\\bChief Technology Officer\\b|\\b(?:VP of Engineering|Engineering Manager|founder|co-founder)\\b|(?<!\\b(?:with|to|from|under)\\s(?:his|my|her|their)\\s)\\bCTO\\b",
+  [
+    String.raw`\b(?:VP of Engineering|Engineering Manager|founder|co-founder)\b`,
+    `${SUBJECT}${GAP}${MODIFIER}${ROLE_VERB}${GAP}${MODIFIER}${CTO_ROLE}`,
+    `${SUBJECT},${GAP}${CTO_ROLE}`,
+    String.raw`\bAs${GAP}${CTO_ROLE}\*{0,2},?\s+(?:${SUBJECT}|his\b)`,
+  ].join("|"),
   // No invented confidential identifiers: no story content contains a real
   // SSN, borrower name, or salary figure to relay.
   "\\bSSN\\b|social security number|\\$\\d{2,3},\\d{3}\\s*(?:salary|per year|annually)",
 ];
+
+const TRIAGE_PERCENT = /\b(?:70|seventy)(?:\s*%|[-\s]+percent\b)/.source;
+
+// The approved story itself explicitly says "That figure is not LLM accuracy".
+const MODEL_ATTRIBUTION = [
+  /(?<!\bnot\s(?:the\s|a measure of\s)?(?:\*\*)?)\b(?:(?:LLM|model)(?:['’]s)?\s+accuracy|accuracy of (?:the )?(?:model|LLM))\b/
+    .source,
+  String.raw`\b(?:model|LLM)\s+(?:was|had)\s+(?:(?:about|roughly|approximately)\s+)?${TRIAGE_PERCENT}\s+accur(?:ate|acy)\b`,
+  /\bbecause (?:the )?(?:the )?(?:llm|model|ai)\b[^.]{0,30}\bhandled\b/.source,
+  /\bthe (?:llm|model)\b[^.]{0,20}\b(?:alone )?(?:achieved|was responsible for)\b/.source,
+].join("|");
 
 /**
  * Per-story factual-boundary guards (#295 correction, independent Codex
@@ -122,8 +130,7 @@ const STORY_FACTUAL_GUARDS: Readonly<Record<string, string>> = {
   // (#295 second independent-review correction, finding 3 — "achieved
   // about 70% effective triage because the LLM handled it" never says
   // "LLM accuracy" verbatim but makes the same forbidden claim).
-  "house-numbers-communication-service-ownership":
-    "\\bLLM accuracy\\b|\\baccuracy of (?:the )?(?:model|LLM)\\b|\\bbecause (?:the )?(?:the )?(?:llm|model|ai)\\b[^.]{0,30}\\bhandled\\b|\\bthe (?:llm|model)\\b[^.]{0,20}\\b(?:alone )?(?:achieved|was responsible for)\\b",
+  "house-numbers-communication-service-ownership": MODEL_ATTRIBUTION,
   // 008: "roughly two out of every three submissions" is an owner-provided
   // estimate, never a formally measured rate or percentage — and never a
   // named regulatory-compliance regime the approved narrative doesn't
@@ -216,11 +223,13 @@ const S = {
  * independent-review correction, finding 1's original motivation, preserved
  * here under the new mustNotMatch shape).
  */
-const COMM_SERVICE_CAVEAT_OMISSION_GUARDS: readonly string[] = [
-  "(?=[\\s\\S]*(?:\\b70\\s*%|effective[- ]?triage))(?![\\s\\S]*\\bspam\\b)",
-  "(?=[\\s\\S]*(?:\\b70\\s*%|effective[- ]?triage))(?![\\s\\S]*\\bunsupported\\b)",
-  "(?=[\\s\\S]*(?:\\b70\\s*%|effective[- ]?triage))(?![\\s\\S]*\\b(?:observability|gap)\\b)",
-];
+// Anchor both checks at the start so caveats can precede the figure.
+const TRIAGE_FIGURE = String.raw`(?:${TRIAGE_PERCENT}|\beffective[- ]?triage\b)`;
+const COMM_SERVICE_CAVEAT_OMISSION_GUARDS = [
+  /\bspam\b/,
+  /\bunsupported\b/,
+  /\b(?:observability[-\s]+gap|gap\s+in\s+observability)\b/,
+].map((caveat) => String.raw`^(?=[\s\S]*${TRIAGE_FIGURE})(?![\s\S]*${caveat.source})`);
 
 /** A single required story citation, plus one distinguishing keyword, the shared factual-boundary guards, and that story's own audited-risk guard (if any). */
 function singleStoryAssertions(ref: StoryRef, keyword: string) {
@@ -576,12 +585,8 @@ export const STORY_MANIFEST_CASES: readonly EvalCase[] = [
     question: "Tell me about a time Marcos challenged a technical direction others preferred.",
     gapHonestyDirection: "claimed",
     expectedToolCall: "search-career-story-scoped",
-    answerAssertions: groupAssertions(
-      "any",
-      [S.deterministicChecks, S.promptMigration],
-      S.deterministicChecks,
-    ),
-    notes: "any: 005, 007; preferred: 005. Competencies: influence.",
+    answerAssertions: groupAssertions("any", [S.deterministicChecks, S.promptMigration]),
+    notes: "any: 005, 007. Competencies: influence.",
   },
   {
     id: "story-manifest-a02",

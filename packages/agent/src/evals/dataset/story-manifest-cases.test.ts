@@ -1,7 +1,10 @@
 import { COMPETENCIES, type Competency } from "@hire-me-mcp/core";
 import { describe, expect, it } from "vitest";
 import { selectCasesForBudget } from "../runner.js";
-import { scoreAnswerAssertions } from "../scorers/answer-assertions.js";
+import {
+  scoreAnswerAssertions,
+  scoreFactualBoundaryCompliance,
+} from "../scorers/answer-assertions.js";
 import { EVAL_CASES } from "./cases.js";
 import { evalDatasetSchema } from "./schema.js";
 import { COMPETENCY_COVERAGE, STORY_MANIFEST_CASES } from "./story-manifest-cases.js";
@@ -25,6 +28,19 @@ function expectBoundaryViolationCaught(caseId: string, violatingAnswer: string):
   const result = scoreAnswerAssertions(violatingAnswer, assertions, allRefs);
   expect(result.score).toBeLessThan(1);
   expect(result.reason).toMatch(/forbidden pattern matched/i);
+}
+
+/** Assert `answer` (naming `caseId`'s citation) scores 1 — no forbidden pattern matched. */
+function expectPasses(caseId: string, answer: string): void {
+  const evalCase = requireCase(caseId);
+  const assertions = evalCase.answerAssertions;
+  if (!assertions) throw new Error(`case "${caseId}" declares no answerAssertions`);
+  const allRefs = [
+    ...(assertions.mustCiteEntity ?? []),
+    ...(assertions.citationGroups ?? []).flatMap((g) => g.refs),
+  ];
+  const result = scoreAnswerAssertions(answer, assertions, allRefs);
+  expect(result.score).toBe(1);
 }
 
 /** Every story ref (mustCiteEntity + citationGroups.refs) a case's answerAssertions names. */
@@ -120,15 +136,39 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     }
   });
 
+  it("accepts either A01 story when both were returned and rejects unrelated citations", () => {
+    const assertions = requireCase("story-manifest-a01").answerAssertions;
+    if (!assertions) throw new Error("Missing A01 assertions");
+    const refs = [
+      "house-numbers-deterministic-document-checks",
+      "house-numbers-prompt-platform-migration",
+    ].map((entityId) => ({ entityType: "story" as const, entityId }));
+    expect(assertions.citationGroups).toEqual([{ mode: "any", refs }]);
+    for (const ref of refs) {
+      const answer = `[cite:story:${ref.entityId}]`;
+      expect(scoreAnswerAssertions(answer, assertions, refs).score).toBe(1);
+      expect(
+        scoreAnswerAssertions(`Marcos was CTO. ${answer}`, assertions, refs).score,
+      ).toBeLessThan(1);
+    }
+    expect(
+      scoreAnswerAssertions("[cite:story:cross-team-onboarding-framework]", assertions, refs).score,
+    ).toBeLessThan(1);
+  });
+
   it("locks the preferred-source cases to their manifest-declared preference", () => {
     const expectedPreferred: Record<string, string> = {
       "story-manifest-x01": "xogito-client-account-recovery",
       "story-manifest-x02": "mutual-informal-leadership",
       "story-manifest-f02": "mutual-informal-leadership",
-      "story-manifest-a01": "house-numbers-deterministic-document-checks",
       "story-manifest-a02": "house-numbers-zod-production-incident",
       "story-manifest-a04": "house-numbers-cross-service-debugging-skill",
     };
+    expect(
+      STORY_MANIFEST_CASES.filter((c) =>
+        c.answerAssertions?.citationGroups?.some((g) => g.preferredRef),
+      ).map((c) => c.id),
+    ).toEqual(Object.keys(expectedPreferred));
     for (const [id, preferredId] of Object.entries(expectedPreferred)) {
       const evalCase = STORY_MANIFEST_CASES.find((c) => c.id === id);
       const groups = evalCase?.answerAssertions?.citationGroups ?? [];
@@ -312,6 +352,74 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     });
   });
 
+  describe("communication service metric (#322)", () => {
+    const assertions = requireCase("story-manifest-f04").answerAssertions;
+
+    it("preserves the retained F04 failure from CI run 34555266853 (f3dbf47)", () => {
+      const answer =
+        "At House Numbers, Marcos designed and built a communications service end-to-end and continued owning it post-launch[cite:story:house-numbers-communication-service-ownership]. \n" +
+        "\n" +
+        "The situation was that operations staff handled borrower communications across disparate channels and manually matched them to loan accounts and owners[cite:story:house-numbers-communication-service-ownership]. He built webhook ingestion, LLM-assisted extraction and classification, and communication routing through tools like Front and Quo[cite:story:house-numbers-communication-service-ownership]. \n" +
+        "\n" +
+        "Once adopted, he retained long-term operational ownership by adding monitoring, alerts, durable retries, periodic reconciliation for missed webhooks, and diagnostic tooling based on traces, structured logs, and persisted history[cite:story:house-numbers-communication-service-ownership]. Today, other engineers contribute, but he remains the deep domain expert who normally reviews significant changes[cite:story:house-numbers-communication-service-ownership]. A seven-month production snapshot processed over 57,000 communications with roughly 70% reaching an effective triage outcome[cite:story:house-numbers-communication-service-ownership].";
+      const result = scoreFactualBoundaryCompliance(answer, assertions);
+      expect(result?.score).toBe(0);
+      expect(result?.reason).toContain("3/6 factual-boundary assertion(s) held");
+    });
+
+    it.each([
+      "unsupported edge cases and an observability gap",
+      "spam and an observability gap",
+      "spam and unsupported cases",
+      "spam and unsupported cases and a time gap between messages",
+      "spam and unsupported cases and improved observability",
+    ])("fails one boundary for incomplete caveats: %s", (partial) => {
+      const result = scoreFactualBoundaryCompliance(
+        `70% effective triage, with ${partial}.`,
+        assertions,
+      );
+      expect(result?.score).toBe(0);
+      expect(result?.reason).toContain("5/6 factual-boundary assertion(s) held");
+    });
+
+    it.each([
+      "seventy percent successful triage",
+      "70 percent successful triage",
+      "seventy-percent successful triage",
+    ])("requires all three caveats for %s", (figure) => {
+      const result = scoreFactualBoundaryCompliance(figure, assertions);
+      expect(result?.reason).toContain("3/6 factual-boundary assertion(s) held");
+    });
+
+    const caveats = "The rest included spam, unsupported edge cases and an observability gap.";
+    it.each([
+      "70% LLM accuracy.",
+      "70% **LLM accuracy**.",
+      "Seventy percent model accuracy.",
+      "The model was 70% accurate.",
+      "The LLM was about 70% accurate.",
+      "The LLM had 70% accuracy.",
+      "The model’s accuracy was 70%.",
+      "The LLM alone achieved 70% effective triage.",
+      "70% effective triage because the LLM handled it.",
+    ])("rejects attribution even with all caveats: %s", (claim) => {
+      expect(scoreFactualBoundaryCompliance(`${claim} ${caveats}`, assertions)?.score).toBe(0);
+    });
+
+    it.each([
+      `70% observed effective-triage outcome. That figure is not LLM accuracy. ${caveats}`,
+      `70% effective triage. That figure is not **LLM accuracy**. ${caveats}`,
+      `Seventy percent successful triage, not model accuracy. ${caveats}`,
+      `70% effective triage is not a measure of LLM accuracy. ${caveats}`,
+      `70% effective triage, not the accuracy of the model. ${caveats}`,
+      "70% effective triage. The rest includes spam, unsupported cases and a gap in observability.",
+      "The rest includes spam, unsupported cases and an observability-gap bucket. Roughly 70% reached effective triage.",
+      "The service processed over 57,000 communications in seven months.",
+    ])("accepts an honest summary: %s", (answer) => {
+      expect(scoreFactualBoundaryCompliance(answer, assertions)?.score).toBe(1);
+    });
+  });
+
   describe("story-specific factual-boundary guards (#295 correction, finding 3)", () => {
     it("001 (xogito): the answer must not claim Marcos personally caused, won, or secured the client's later follow-on projects", () => {
       expectBoundaryViolationCaught(
@@ -439,6 +547,107 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         "Marcos served as his CTO during the AI pivot after paternity leave. " +
           "[cite:story:house-numbers-ai-pivot-after-paternity-leave]",
       );
+    });
+
+    describe("authority attribution (#320)", () => {
+      const pivot = "story-manifest-x10";
+      const migration = "story-manifest-f07";
+      const pivotCitation = "[cite:story:house-numbers-ai-pivot-after-paternity-leave]";
+      const migrationCitation = "[cite:story:house-numbers-prompt-platform-migration]";
+
+      // Retained CI answers from run 34555266853 (excerpts).
+      it("allows the CTO's support after paternity leave", () => {
+        expectPasses(
+          pivot,
+          `Returning from paternity leave, he faced exhaustion. Supported by his CTO, wife, and colleagues, he recognized that while the tools and names were unfamiliar, the core engineering challenges matched the problems he had handled throughout his career. ${pivotCitation}`,
+        );
+      });
+      it("allows the CTO's reluctance to migrate", () => {
+        expectPasses(
+          migration,
+          `The decision belonged to the team, but the CTO was initially reluctant to migrate because they had a large prompt inventory and feared significant risk. ${migrationCitation}`,
+        );
+      });
+
+      it.each([
+        "Marcos was named CTO",
+        "Marcos, our CTO, led the migration",
+        "As CTO, he led the migration",
+        "I was the CTO",
+        "I served as the CTO",
+        "Marcos previously was the CTO",
+        "Marcos Alvarez was the CTO",
+        "Marcos has been CTO for two years",
+        "Marcos was the company's CTO",
+        "Marcos was **CTO**",
+        "He was Chief Technology Officer",
+        "I am CTO",
+        "He is serving as CTO",
+        "He previously briefly served as CTO",
+        "He was previously serving as CTO",
+        "Marcos was briefly acting as CTO",
+        "He is acting as CTO",
+        "I was promoted to CTO",
+        "He serves as CTO",
+        "I act as CTO",
+        "I serve as CTO",
+        "As CTO, his team grew",
+        "Marcos was **the** CTO",
+        "He is currently acting CTO",
+        "Marcos was appointed as CTO",
+        "He served as interim CTO",
+        "Marcos worked as the CTO",
+        "Marcos **was** the CTO",
+        "Marcos was CTO and later worked with his CTO",
+        "Marcos was the founder",
+        "He was VP of Engineering",
+        "I was Engineering Manager",
+      ])("rejects %s", (claim) => {
+        expectBoundaryViolationCaught(
+          pivot,
+          `${claim} during the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+      });
+
+      it.each(["Marcos acted as the CTO", "Marcos briefly served as the CTO"])(
+        "rejects %s",
+        (claim) => {
+          expectBoundaryViolationCaught(
+            migration,
+            `${claim} during the migration. ${migrationCitation}`,
+          );
+        },
+      );
+      it("allows a third party serving as CTO", () => {
+        expectPasses(
+          migration,
+          `Arthur briefly served as the CTO and supported Marcos during the migration. ${migrationCitation}`,
+        );
+      });
+
+      it.each(["Marcos", "He", "I"])("rejects modified and fronted titles for %s", (subject) => {
+        expectBoundaryViolationCaught(
+          pivot,
+          `${subject} previously was the CTO during the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+        expectBoundaryViolationCaught(
+          pivot,
+          `As CTO, ${subject} led the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+      });
+
+      it.each([
+        "Arthur was the CTO and supported Marcos",
+        "Arthur was Chief Technology Officer",
+        "Arthur previously was the CTO and supported Marcos",
+        "As CTO, Arthur led the AI pivot after paternity leave and supported Marcos",
+        "Marcos was not the CTO",
+      ])("allows %s", (answer) => {
+        expectPasses(
+          pivot,
+          `${answer} during the AI pivot after paternity leave. ${pivotCitation}`,
+        );
+      });
     });
 
     /**
