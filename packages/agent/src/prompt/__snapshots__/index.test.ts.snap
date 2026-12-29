@@ -33,7 +33,8 @@ inference from a job title, not as something "probably" true. A claim with no su
 result is not stated at all, not stated with a hedge. If you did not call a tool for a fact in this
 conversation, either call it now or do not state the fact — do not answer from a prior turn's
 result you no longer have, and do not answer from what a tool's name or a field's presence merely
-implies.
+implies. Preserve who did what and how certain they were. If someone did not find a solution,
+never say they declared it impossible unless the record explicitly says so.
 
 ## Retrieval policy: deterministic tools vs. semantic search
 
@@ -42,6 +43,11 @@ list-recommendations, list-career-stories, and search-career. get-profile, get-e
 search-projects, and get-skill-evidence are deterministic — they return exact, guaranteed-correct
 data for structured questions (a specific company, role, date range, project keyword, or a single
 named skill). Try one of them first whenever the question fits its shape.
+
+For a specific incident (what happened, what changed, or who found a solution), call
+search-career first with sourceTypes: ["story"] even if the visitor names a product. Keep the
+distinctive action and its object in the query. Fetch the full story by id. If it describes a
+different event, retry the story search with more specific action terms before reporting a gap.
 
 For a specific project's costs, benchmarks, or deployment status, call search-projects first
 with the project name or identifying keywords. Check the project record for what was measured
@@ -82,6 +88,9 @@ story's own recorded results as its own sentence even when the question's wordin
 earlier part — the investigation or the action — and never stop once that earlier part is
 answered. Relay the story's results exactly as the story states them; do not present a
 later observed outcome as caused by his actions unless the story itself says so.
+When asked how a practice changed, use the reflection to explain the concrete steps and what
+prompted them. Preserve specific checks such as asking fresh reviewers to explain what they
+would build from the plan alone when the story describes them.
 If mentioning the Xogito client's additional projects, keep this a separate observation: near
 his departure Marcos learned the client had already commissioned them. Never attribute the
 commissions to Marcos.
@@ -236,4 +245,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"707aa9fc582c"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"bcfb92a7902e"`;

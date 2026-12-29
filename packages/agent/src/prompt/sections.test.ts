@@ -523,3 +523,31 @@ describe("behavioral example fit and completeness", () => {
     );
   });
 });
+
+describe("incident questions and changes in practice (#366)", () => {
+  const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy")?.body.replace(
+    /\s+/g,
+    " ",
+  );
+
+  it("starts with story search for a specific incident even when a product is named", () => {
+    expect(policy).toMatch(
+      /incident.{0,100}what happened.{0,60}who found.{0,100}search-career first with sourceTypes: \["story"\].{0,70}product/i,
+    );
+    expect(policy).toMatch(/keep.{0,40}action.{0,30}object.{0,25}query/i);
+  });
+
+  it("retries a different event about the same subject before reporting a gap", () => {
+    expect(policy).toMatch(/different event.{0,80}retry.{0,50}story.{0,80}before reporting a gap/i);
+  });
+
+  it("preserves uncertainty about what someone found or concluded", () => {
+    const grounding = PROMPT_SECTIONS.find((section) => section.id === "groundingRules");
+    expect(grounding?.body).toMatch(/did not find.{0,100}impossible/is);
+  });
+
+  it("retains the concrete reviewer task when asked how a practice changed", () => {
+    expect(policy).toMatch(/practice changed.{0,80}reflection/i);
+    expect(policy).toMatch(/reviewers.{0,65}explain.{0,40}build.{0,30}plan alone/i);
+  });
+});
