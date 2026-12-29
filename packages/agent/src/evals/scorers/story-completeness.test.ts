@@ -436,6 +436,12 @@ describe("House Numbers coding-agent stories (#362)", () => {
       "Claude missed how to keep a conversation marked as resolved while reassigning it in the same API call.",
       "Claude missed how to keep a conversation marked as resolved in the same API call.",
     ],
+    [
+      "situation",
+      "Marcos now has agents research independently in parallel.",
+      "Claude found a way to reassign a conversation in Front but couldn't find a way to keep it marked as resolved in the same API call.",
+      "Claude found a way to reassign a conversation in Front but couldn't find a way to change tags in the same API call.",
+    ],
   ])(
     "recognizes the Front %s without crediting a missing or misattributed fact",
     (signal, context, supported, incomplete) => {
