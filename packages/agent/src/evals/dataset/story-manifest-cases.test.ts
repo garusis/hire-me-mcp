@@ -832,6 +832,21 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
       },
     );
 
+    it.each([
+      [
+        qa,
+        "Marcos now sets measurable QA goals, defines test plans, and has agents verify each user-facing goal before he performs the final manual QA.",
+      ],
+      [
+        research,
+        "To verify important research with coding agents now, Marcos assigns the same question to several agents independently and in parallel without priming them with what the first agent found, and then reads each answer himself.",
+      ],
+    ])("accepts a supported #363 paraphrase for %s", (id, lesson) => {
+      const entry = examples.find((e) => e.practice === id);
+      if (!entry) throw new Error("Missing practice example");
+      expectPasses(id, `${entry.incident} ${lesson} [cite:story:${entry.source}]`);
+    });
+
     it("requires all three practices and citations only for the explicit comparison", () => {
       const combined = examples
         .map(({ incident, lesson, source }) => `${incident} ${lesson} [cite:story:${source}]`)
@@ -851,6 +866,7 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     });
 
     it.each([
+      [planning, "He has unprimed agents review the plan from scratch to verify clarity."],
       [planning, "He asks the original agent to explain what it would build."],
       [qa, "He sets measurable goals but tests manually without involving agents."],
       [
@@ -914,6 +930,26 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         research,
         "The temporary reopening could have triggered a flood of notifications.",
         "The handoff triggered a flood of notifications.",
+      ],
+      [
+        research,
+        "Claude reported it could not find a way to preserve status.",
+        "Claude reported that keeping conversations resolved during reassignment was impossible via the API.",
+      ],
+      [
+        research,
+        "Claude found an API endpoint to reassign conversations but could not find a way to preserve status.",
+        "Claude found an API endpoint to reassign conversations but concluded there was no way to keep them marked as resolved simultaneously.",
+      ],
+      [
+        research,
+        "Marcos has seen agents mistake a failed search for proof that a feature does not exist.",
+        "The coding agent claimed that the endpoint did not exist.",
+      ],
+      [
+        research,
+        "Claude said it couldn't find such a call, not that it was impossible.",
+        "Claude said the combined call was impossible.",
       ],
       [planning, "The development test came first.", "Verification stopped in development."],
       [

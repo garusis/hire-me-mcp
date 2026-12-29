@@ -137,6 +137,9 @@ const UPLOAD_OVERCLAIMS = [
 ];
 
 const FRONT_OVERCLAIMS = [
+  // Failing to find a capability is different from declaring it impossible.
+  /\b(?:Claude|the (?:coding )?agent)(?: [^.!?]{1,75} but)? (?:reported|claimed|concluded|said|insisted)\b(?![^.!?]{0,85}\bnot that\b)[^.!?]{0,85}\b(?:impossible|there was no way|did not exist|didn['’]t exist)\b/
+    .source,
   /(?<!\b(?:could|would|might) have )\b(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications\b|\bwas flooded with notifications\b/
     .source,
   /\b(?:Claude|the (?:coding )?agent) (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?(?:(?:combined |existing |single )?(?:endpoint|API call)|combined API)\b(?! (?:to|for) reassign\w* [^.!?]{0,45}\b(?:but|without)\b)/
@@ -152,18 +155,22 @@ const PLAN_REVIEW = [
     .source,
 ];
 const MEASURABLE_QA = [
-  /\b(?:measurable|testable|verifiable|quantifiable|acceptance) (?:goals?|objectives?|criteria|outcomes?|targets?|checks?)\b/
+  /\b(?:measurable|testable|verifiable|quantifiable|acceptance) (?:QA )?(?:goals?|objectives?|criteria|outcomes?|targets?|checks?)\b/
     .source,
   /\bagents?\b[^.!?]{0,55}\b(?:verif|test|check|validat|confirm)\w*/.source,
   /\b(?:before|then|finally|after|final|last|first)\b[^.!?]{0,75}\b(?:manual|personally|himself|myself|human)\b|\bmanual (?:QA|test\w*) (?:last|after)\b/
     .source,
 ];
+// A trailing reflexive also attributes review to Marcos when the sentence
+// describes a long research process between his name and the review.
+const REVIEW_ACTION =
+  /\b(?:read|review|check|compar|evaluat|assess)\w*\b[^.!?]{0,35}\b(?:answer|finding|result|response|output|report|them|each)\w*/
+    .source;
 const INDEPENDENT_RESEARCH = [
   /\b(?:parallel|concurrent\w*|simultaneous\w*|at the same time)\b/.source,
   /\b(?:unprimed|blind|unbiased|without (?:sharing|seeing|telling|revealing|priming|biasing|knowing)|withhold\w*|leav\w* out|don['’]t share|doesn['’]t share|no prior)\b/
     .source,
-  /\b(?:Marcos|he|I|personally)\b[^.!?]{0,120}\b(?:read|review|check|compar|evaluat|assess)\w*\b[^.!?]{0,35}\b(?:answer|finding|result|response|output|report|them|each)\w*/
-    .source,
+  String.raw`\b(?:Marcos|he|I|personally)\b[^.!?]{0,120}${REVIEW_ACTION}|${REVIEW_ACTION} (?:himself|myself|personally)\b`,
 ];
 
 /**

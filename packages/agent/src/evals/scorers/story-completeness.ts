@@ -169,14 +169,14 @@ const STORY_FACT_ANCHORS: Readonly<Record<string, Readonly<Record<string, RegExp
     action:
       /(?:reus\w*|existing|already|same|current).{0,50}(?:workflow|process|pipeline|automation|flow)|workflow.{0,35}already/i,
     result:
-      /new relic|real retries|(?:button|retry).{0,60}(?:production|shipped)|(?:fresh|blind|independent|context.free|new).{0,30}review|(?:fresh|other|independent) agents?.{0,55}(?:plan|from scratch|build)|(?:review|agents?).{0,60}(?:what they.{0,15}build|without.{0,15}context)/i,
+      /new relic|real retries|(?:button|retry).{0,60}(?:production|shipped)|(?:fresh|blind|unprimed|independent|context.free|new).{0,30}review|(?:fresh|other|independent) agents?.{0,55}(?:plan|from scratch|build)|(?:review|agents?).{0,60}(?:what they.{0,15}build|without.{0,15}context)/i,
   },
   "house-numbers-repeat-upload-agent-qa": {
     situation: /captcha|(?:first|successful) (?:upload|submission)/i,
     action:
       /start over|(?:return|back|reopen|reach|restart).{0,40}form|(?:another|second|repeat|new) (?:upload|submission)|(?:upload|send|submit)[ -](?:an? )?(?:second|another|one more)/i,
     result:
-      /(?:confirmation|success|thank.you) (?:screen|page|view|state)|(?:back|return).{0,30}from (?:the )?confirmation|(?:complaints?|reports?).{0,35}(?:stopped|ceased)|stopped reporting|without (?:a )?refresh|measurable (?:goals|objectives)/i,
+      /(?:confirmation|success|thank.you) (?:screen|page|view|state)|(?:back|return).{0,30}from (?:the )?confirmation|(?:complaints?|reports?).{0,35}(?:stopped|ceased)|stopped reporting|without (?:a )?refresh|measurable (?:QA )?(?:goals|objectives)/i,
   },
   "house-numbers-front-agent-research-verification": {
     situation:
