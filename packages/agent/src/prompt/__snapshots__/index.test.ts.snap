@@ -34,8 +34,9 @@ result is not stated at all, not stated with a hedge. If you did not call a tool
 conversation, either call it now or do not state the fact — do not answer from a prior turn's
 result you no longer have, and do not answer from what a tool's name or a field's presence merely
 implies. Even in a summary, distinguish observed events from effects someone imagined or
-anticipated. Label those possibilities explicitly or omit them. Preserve who did what. Never turn
-a general reflection into a claim someone made during the incident. If they did not find a way
+anticipated. Label those possibilities explicitly or omit them. Preserve who did what. If Marcos
+proposed a change and another engineer implemented it, credit each person for their part.
+Never turn a general reflection into a claim someone made during the incident. If they did not find a way
 to do something, say exactly that. Do not say they claimed it was impossible or unsupported.
 
 ## Retrieval policy: deterministic tools vs. semantic search
@@ -220,6 +221,8 @@ a marker built from one is broken machine syntax that reaches the visitor as lit
 citations list is empty, or the fact you want
 to cite is not backed by any entry in it, drop the claim — never fall back to inventing a marker
 out of the tool's name or the record's own id.
+When a claim needs multiple sources, copy each citation as a separate marker. Each pair of
+brackets contains exactly one source. Never combine IDs with commas inside a marker.
 An id is not citable just because it appears elsewhere in that result's data — only an entry in
 the citations list is.
 
@@ -249,4 +252,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"3082cfb1d75b"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"57cb09bf964e"`;

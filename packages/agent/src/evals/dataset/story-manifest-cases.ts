@@ -192,6 +192,9 @@ const INDEPENDENT_RESEARCH = [
   String.raw`\b(?:Marcos|he|I|personally)\b[^.!?]{0,120}${REVIEW_ACTION}|${REVIEW_ACTION} (?:himself|myself|personally)\b`,
 ];
 
+// #364 F15. Marcos proposed this integration. Another engineer implemented it.
+const ALERT_IMPLEMENTATION = String.raw`${SUBJECT} (?:then |later |personally )?(?:(?:connected|linked|wired) the (?:shared )?workflow to (?:incident |New Relic )?alerts|implemented the (?:incident )?alert automation)\b`;
+
 /**
  * Per-story factual-boundary guards (#295 correction, independent Codex
  * review, agent package `1dd7ac7`, finding 3) — the audited wording risks
@@ -254,6 +257,7 @@ const STORY_FACTUAL_GUARDS: Readonly<Record<string, string>> = {
   // exact counterexample, which never says "autonomous" or "self-healing"
   // but still claims the skill fixed/healed itself.
   "house-numbers-cross-service-debugging-skill":
+    `${ALERT_IMPLEMENTATION}|` +
     "\\bself-healing\\b|\\bautonomous(?:ly)?\\b[^.]{0,20}\\b(?:learn(?:ing|s|ed)?|heal(?:ing|s|ed)?|fix(?:ing|es|ed)?)\\b|\\bfix(?:ed|es|ing)? itself\\b|\\bheal(?:ed|s|ing)? itself\\b",
   // 016: a self-described feeling during a personal/technical transition,
   // never a clinical diagnosis.

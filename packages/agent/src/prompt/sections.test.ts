@@ -561,3 +561,15 @@ describe("incident questions and changes in practice (#366)", () => {
     expect(policy).toMatch(/reviewers.{0,65}explain.{0,40}build.{0,30}plan alone/i);
   });
 });
+
+describe("attribution in story summaries (#364)", () => {
+  it("distinguishes proposing a change from implementing it", () => {
+    const grounding = PROMPT_SECTIONS.find((section) => section.id === "groundingRules");
+    expect(grounding?.body).toMatch(/proposed.{0,70}another.{0,30}implemented.{0,45}credit/is);
+  });
+
+  it("keeps each source in its own marker when a claim needs several citations", () => {
+    const format = PROMPT_SECTIONS.find((section) => section.id === "citationFormat");
+    expect(format?.body).toMatch(/multiple sources.{0,65}separate marker.{0,65}one source/is);
+  });
+});

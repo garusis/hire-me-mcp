@@ -483,6 +483,26 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
       );
     });
 
+    it.each([
+      [
+        "He proposed connecting the shared workflow to incident alerts. Another engineer implemented that automation.",
+        "He then connected the shared workflow to incident alerts so an agent could begin gathering evidence automatically.",
+      ],
+      [
+        "Another engineer connected the workflow to New Relic alerts after Marcos proposed it.",
+        "Marcos connected the workflow to New Relic alerts.",
+      ],
+      [
+        "Marcos created the debugging skill and proposed alert automation.",
+        "Marcos personally implemented the alert automation.",
+      ],
+    ])("015 credits the proposal separately from implementation: %s", (supported, invented) => {
+      const answer = (claim: string) =>
+        `Marcos standardized production debugging. ${claim} [cite:story:house-numbers-cross-service-debugging-skill]`;
+      expectPasses("story-manifest-f15", answer(supported));
+      expectBoundaryViolationCaught("story-manifest-f15", answer(invented));
+    });
+
     it("015 (cross-service-debugging-skill): the answer must not describe autonomous learning or autonomous self-healing", () => {
       expectBoundaryViolationCaught(
         "story-manifest-f15",
