@@ -423,6 +423,31 @@ describe("House Numbers coding-agent stories (#362)", () => {
     expect(scoreStoryCompleteness({ answer: `${text} [cite:story:${id}]` }, [id]).score).toBe(1);
   });
 
+  it.each([
+    [
+      "action",
+      "Front reopened resolved conversations that had to be closed again by hand.",
+      "Marcos Alvarez found the API call that fixed it.",
+      "Claude found the API call that fixed it.",
+    ],
+    [
+      "situation",
+      "Marcos now has agents research independently in parallel.",
+      "Claude missed how to keep a conversation marked as resolved while reassigning it in the same API call.",
+      "Claude missed how to keep a conversation marked as resolved in the same API call.",
+    ],
+  ])(
+    "recognizes the Front %s without crediting a missing or misattributed fact",
+    (signal, context, supported, incomplete) => {
+      const score = (detail: string) =>
+        scoreStoryCompleteness({ answer: `${context} ${detail} [cite:story:${research}]` }, [
+          research,
+        ]);
+      expect(score(incomplete).reason).toContain(`missing: ${signal}`);
+      expect(score(supported).score).toBe(1);
+    },
+  );
+
   it("does not borrow an independent research outcome to complete an unfinished plan story", () => {
     const answer = `The plan omitted task creation and matching. Marcos requested reuse of the workflow. [cite:story:${planning}] Independent agents now research API claims. [cite:story:${research}]`;
     expect(scoreStoryCompleteness({ answer }, [planning]).score).toBeLessThan(0.7);

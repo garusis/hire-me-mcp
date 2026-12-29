@@ -181,9 +181,9 @@ const STORY_FACT_ANCHORS: Readonly<Record<string, Readonly<Record<string, RegExp
   },
   "house-numbers-front-agent-research-verification": {
     situation:
-      /re.?open\w*.{0,45}(?:conversation|thread|email|ticket)|(?:conversation|thread|handoff|reassign\w*).{0,65}re.?open|reassign\w*.{0,60}(?:resolved|status)/i,
+      /re.?open\w*.{0,45}(?:conversation|thread|email|ticket)|(?:conversation|thread|handoff|reassign\w*).{0,65}re.?open|reassign\w*.{0,60}(?:resolved|status)|resolved (?:while|when|during) reassign\w*/i,
     action:
-      /(?:single|one|same|combined).{0,20}(?:call|endpoint|request|update)|(?:assignee|assignment).{0,45}status|(?:found|discover\w*|identified).{0,45}endpoint/i,
+      /(?:single|one|same|combined).{0,20}(?:call|endpoint|request|update)|(?:assignee|assignment).{0,45}status|(?:found|discover\w*|identified).{0,45}endpoint|Marcos(?: Alvarez)? (?:found|identified|discovered) the API call/i,
     result:
       /(?:clos|resolv)\w*.{0,45}(?:manually|by hand)|manually.{0,35}(?:clos|resolv)|(?:stay|remain|kept|keep|preserv)\w*.{0,30}(?:resolved|status)|without re.?open|(?:research|investigat|agents?).{0,55}(?:parallel|independent)|(?:parallel|independent).{0,35}(?:research|investigat)/i,
   },
