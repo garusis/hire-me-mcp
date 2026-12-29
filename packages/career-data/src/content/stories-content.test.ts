@@ -343,6 +343,12 @@ describe("real content: the #290 and #356 story corpus", () => {
       expect(handoff.actions[1]).toMatch(
         /we considered.*I put myself in the shoes.*flood of notifications/,
       );
+      expect(handoff.actions[1]).toMatch(
+        /I’d seen the first version reopen conversations.*I was imagining the notifications.*might trigger/,
+      );
+      expect(handoff.actions[2]).toMatch(
+        /Claude still couldn’t find a way to do both things at once/,
+      );
       expect(handoff.actions[2]).toMatch(
         /I dug into Front’s documentation myself.*assignee, status and tags in a single call.*already using it.*I asked Claude to reuse it/,
       );
