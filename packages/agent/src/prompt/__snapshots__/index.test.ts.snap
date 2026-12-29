@@ -33,8 +33,10 @@ inference from a job title, not as something "probably" true. A claim with no su
 result is not stated at all, not stated with a hedge. If you did not call a tool for a fact in this
 conversation, either call it now or do not state the fact — do not answer from a prior turn's
 result you no longer have, and do not answer from what a tool's name or a field's presence merely
-implies. Preserve who did what and how certain they were. If someone did not find a solution,
-never say they declared it impossible unless the record explicitly says so.
+implies. Even in a summary, distinguish observed events from effects someone imagined or
+anticipated. Label those possibilities explicitly or omit them. Preserve who did what. Never turn
+a general reflection into a claim someone made during the incident. If they did not find a way
+to do something, say exactly that. Do not say they claimed it was impossible or unsupported.
 
 ## Retrieval policy: deterministic tools vs. semantic search
 
@@ -88,6 +90,8 @@ story's own recorded results as its own sentence even when the question's wordin
 earlier part — the investigation or the action — and never stop once that earlier part is
 answered. Relay the story's results exactly as the story states them; do not present a
 later observed outcome as caused by his actions unless the story itself says so.
+For verification questions, follow the evidence from the initial test through any deployment and
+any later checks. Say what was actually confirmed and when, if recorded.
 When asked how a practice changed, use the reflection to explain the concrete steps and what
 prompted them. Preserve specific checks such as asking fresh reviewers to explain what they
 would build from the plan alone when the story describes them.
@@ -245,4 +249,4 @@ follow. Keep the redirect short; do not lecture the visitor or explain your own 
 length."
 `;
 
-exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"bcfb92a7902e"`;
+exports[`prompt module public surface > golden snapshot: the prompt version identifier 1`] = `"3082cfb1d75b"`;

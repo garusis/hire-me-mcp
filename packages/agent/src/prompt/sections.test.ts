@@ -546,6 +546,16 @@ describe("incident questions and changes in practice (#366)", () => {
     expect(grounding?.body).toMatch(/did not find.{0,100}impossible/is);
   });
 
+  it("keeps anticipated effects and later reflections separate from observed events in summaries", () => {
+    const grounding = PROMPT_SECTIONS.find((section) => section.id === "groundingRules");
+    expect(grounding?.body).toMatch(/summar.{0,85}observed.{0,80}anticipated/is);
+    expect(grounding?.body).toMatch(/reflection.{0,80}claim.{0,40}incident/is);
+  });
+
+  it("reports verification through the last confirmed result when asked how a fix was checked", () => {
+    expect(policy).toMatch(/verification.{0,75}initial test.{0,80}later.{0,50}confirmed/i);
+  });
+
   it("retains the concrete reviewer task when asked how a practice changed", () => {
     expect(policy).toMatch(/practice changed.{0,80}reflection/i);
     expect(policy).toMatch(/reviewers.{0,65}explain.{0,40}build.{0,30}plan alone/i);
