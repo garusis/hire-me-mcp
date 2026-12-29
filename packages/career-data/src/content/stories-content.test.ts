@@ -331,6 +331,7 @@ describe("real content: the #290 and #356 story corpus", () => {
       const handoff = story("house-numbers-front-agent-research-verification");
       expect(handoff.title).toBe("Reassigning emails without reopening resolved conversations");
       expect(handoff.primaryCompetency).toBe("technical-judgment");
+      expect(handoff.retrievalTags).toContain("coding-agent-api-research");
       expect(handoff.supportingCompetencies).toEqual([
         "customer-focus",
         "risk-management",

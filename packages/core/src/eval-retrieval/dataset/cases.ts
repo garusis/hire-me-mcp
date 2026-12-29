@@ -718,6 +718,79 @@ export const GOLDEN_QUERIES: readonly GoldenQuery[] = [
     matchMode: "all",
   },
 
+  // ---- coding-agent incidents and lessons (#361) ----
+  {
+    id: "story-h01-overlooked-workflow",
+    query:
+      "Tell me about a time a coding agent overlooked an existing workflow Marcos could reuse.",
+    category: "exact",
+    expectedSources: [
+      { sourceType: "story", sourceId: "house-numbers-conditional-approval-agent-planning" },
+    ],
+  },
+  {
+    id: "story-h02-independent-plan-review",
+    query: "How does Marcos get agents to review an implementation plan without prior context?",
+    category: "fuzzy",
+    expectedSources: [
+      { sourceType: "story", sourceId: "house-numbers-conditional-approval-agent-planning" },
+    ],
+  },
+  {
+    id: "story-h03-code-reuse-during-planning",
+    query: "How does Marcos get coding agents to find reusable code when planning a feature?",
+    category: "fuzzy",
+    expectedSources: [
+      { sourceType: "story", sourceId: "house-numbers-conditional-approval-agent-planning" },
+    ],
+  },
+  {
+    id: "story-h04-second-file-without-refresh",
+    query: "How did Marcos test uploading a second file without refreshing the page?",
+    category: "exact",
+    expectedSources: [{ sourceType: "story", sourceId: "house-numbers-repeat-upload-agent-qa" }],
+    notes:
+      "The story corrects this premise. The two-upload test is what Marcos would ask for today.",
+  },
+  {
+    id: "story-h05-measurable-qa-goals",
+    query: "How does Marcos define measurable QA goals for coding agents before implementation?",
+    category: "fuzzy",
+    expectedSources: [{ sourceType: "story", sourceId: "house-numbers-repeat-upload-agent-qa" }],
+  },
+  {
+    id: "story-h06-unfinished-user-task",
+    query:
+      "When did Marcos find that a technical fix worked but the user still couldn't complete the task?",
+    category: "fuzzy",
+    expectedSources: [{ sourceType: "story", sourceId: "house-numbers-repeat-upload-agent-qa" }],
+  },
+  {
+    id: "story-h07-incomplete-api-research",
+    query: "When did Marcos independently verify a coding agent’s API research?",
+    category: "exact",
+    expectedSources: [
+      { sourceType: "story", sourceId: "house-numbers-front-agent-research-verification" },
+    ],
+  },
+  {
+    id: "story-h08-independent-parallel-research",
+    query:
+      "Why does Marcos ask several agents to research the same question independently in parallel?",
+    category: "fuzzy",
+    expectedSources: [
+      { sourceType: "story", sourceId: "house-numbers-front-agent-research-verification" },
+    ],
+  },
+  {
+    id: "story-h09-preserve-resolved-status",
+    query: "How did Marcos reassign conversations in Front without reopening resolved ones?",
+    category: "exact",
+    expectedSources: [
+      { sourceType: "story", sourceId: "house-numbers-front-agent-research-verification" },
+    ],
+  },
+
   // Behavioral absence (formerly story-n01/n02 here) moved out of this retrieval-only
   // dataset per the #307 real-run diagnosis: an absolute-floor "nothing above minScore"
   // check cannot distinguish an absent behavioral topic from a present one (nearby

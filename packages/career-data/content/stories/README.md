@@ -49,7 +49,8 @@ career evidence the claim is also visible in.
   `src/schemas/competency.ts`; no retrieval tag equals a competency.
 - Stories 001–016 retain the #305 tag counts (176 assignments, 166 distinct).
   With seven tags each for 017–019, the corpus has 197 assignments and 185
-  distinct values, with 6–15 tags per story.
+  distinct values, with 6–15 tags per story. For H07 in #361, story 019 uses
+  `coding-agent-api-research` in place of `api-research-verification`.
 - No story exists for a role without an owner-approved event (Jarvi Games has
   none by decision; #305 point 1).
 - The document-extraction PoC has no story: the owner paused that candidate
