@@ -900,9 +900,21 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         "Claude found a way to reassign the conversations, but Marcos found the combined API.",
         "Claude found the combined API.",
       ],
-      [planning,"The trace was evidence for individual retries.","Claude confirmed that all retries succeeded."],
-      [research,"Claude found an endpoint to reassign conversations, but it did not preserve status.","Claude found an endpoint to reassign conversations while preserving status."],
-      [research,"The temporary reopening could have triggered a flood of notifications.","The handoff triggered a flood of notifications."],
+      [
+        planning,
+        "The trace was evidence for individual retries.",
+        "Claude confirmed that all retries succeeded.",
+      ],
+      [
+        research,
+        "Claude found an endpoint to reassign conversations, but it did not preserve status.",
+        "Claude found an endpoint to reassign conversations while preserving status.",
+      ],
+      [
+        research,
+        "The temporary reopening could have triggered a flood of notifications.",
+        "The handoff triggered a flood of notifications.",
+      ],
       [planning, "The development test came first.", "Verification stopped in development."],
       [
         planning,

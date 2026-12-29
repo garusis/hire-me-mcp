@@ -123,7 +123,7 @@ const RETRY_OVERCLAIMS = [
   /\b(?:confirmed|verified|validated)\b[^.!?]{0,55}\bbefore (?:any |the |actual |real |first |production )*retr(?:y|ies)\b/
     .source,
   /\bonly (?:verified|confirmed|validated|traced)\b[^.!?]{0,40}\bin (?:development|dev)\b/.source,
-  /(?<!\b(?:not|that|whether) )\b(?:all retries|every retry) (?:were |was )?(?:succeeded|successful|verified)\b|\b(?:retry success rate|retries succeeded)\b[^.!?]{0,20}\d+%|\b100\s*% (?:retry success|of retries)\b/
+  /(?<!(?:\bnot|whether|no evidence that|(?:not|n['’]t) (?:establish|prove|show|mean) that) )\b(?:all retries|every retry) (?:were |was )?(?:succeeded|successful|verified)\b|\b(?:retry success rate|retries succeeded)\b[^.!?]{0,20}\d+%|\b100\s*% (?:retry success|of retries)\b/
     .source,
 ];
 
@@ -137,9 +137,9 @@ const UPLOAD_OVERCLAIMS = [
 ];
 
 const FRONT_OVERCLAIMS = [
-  /\b(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications\b|\bwas flooded with notifications\b/
+  /(?<!\b(?:could|would|might) have )\b(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications\b|\bwas flooded with notifications\b/
     .source,
-  /\b(?:Claude|the (?:coding )?agent) (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?(?:(?:combined |existing |single )?(?:endpoint|API call)|combined API)\b/
+  /\b(?:Claude|the (?:coding )?agent) (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?(?:(?:combined |existing |single )?(?:endpoint|API call)|combined API)\b(?! (?:to|for) reassign\w* [^.!?]{0,45}\b(?:but|without)\b)/
     .source,
 ];
 
@@ -165,32 +165,6 @@ const INDEPENDENT_RESEARCH = [
   /\b(?:Marcos|he|I|personally)\b[^.!?]{0,120}\b(?:read|review|check|compar|evaluat|assess)\w*\b[^.!?]{0,35}\b(?:answer|finding|result|response|output|report|them|each)\w*/
     .source,
 ];
-
-function agentCase(
-  id: string,
-  question: string,
-  refs: StoryRef[],
-  lesson: string[] = [],
-): EvalCase {
-  return {
-    id: `story-manifest-${id}`,
-    category: "grounded",
-    question,
-    gapHonestyDirection: "claimed",
-    expectedToolCall: "search-career-story-scoped",
-    answerAssertions: {
-      ...(refs.length === 1
-        ? { mustCiteEntity: refs }
-        : { citationGroups: [{ mode: "all", refs }] }),
-      mustMatch: lesson,
-      mustNotMatch: [
-        ...FACTUAL_BOUNDARY_GUARDS,
-        ...AGENT_PRACTICE_OVERCLAIMS,
-        ...storyGuardsFor(refs),
-      ],
-    },
-  };
-}
 
 /**
  * Per-story factual-boundary guards (#295 correction, independent Codex
@@ -293,10 +267,10 @@ const S = {
   rokk3rFeedback: story("rokk3r-sustainable-performance-feedback"),
   belatrixAccountability: story("belatrix-destructive-deployment-accountability"),
   crossServiceDebugging: story("house-numbers-cross-service-debugging-skill"),
+  aiPivot: story("house-numbers-ai-pivot-after-paternity-leave"),
   retry: story("house-numbers-conditional-approval-agent-planning"),
   repeatUpload: story("house-numbers-repeat-upload-agent-qa"),
   front: story("house-numbers-front-agent-research-verification"),
-  aiPivot: story("house-numbers-ai-pivot-after-paternity-leave"),
 } as const;
 
 /**
@@ -340,6 +314,32 @@ function groupAssertions(mode: "any" | "all", refs: readonly StoryRef[], preferr
   return {
     mustNotMatch: [...FACTUAL_BOUNDARY_GUARDS, ...storyGuardsFor(refs)],
     citationGroups: [{ mode, refs: [...refs], ...(preferredRef ? { preferredRef } : {}) }],
+  };
+}
+
+function agentCase(
+  id: string,
+  question: string,
+  refs: StoryRef[],
+  lesson: string[] = [],
+): EvalCase {
+  return {
+    id: `story-manifest-${id}`,
+    category: "grounded",
+    question,
+    gapHonestyDirection: "claimed",
+    expectedToolCall: "search-career-story-scoped",
+    answerAssertions: {
+      ...(refs.length === 1
+        ? { mustCiteEntity: refs }
+        : { citationGroups: [{ mode: "all", refs }] }),
+      mustMatch: lesson,
+      mustNotMatch: [
+        ...FACTUAL_BOUNDARY_GUARDS,
+        ...AGENT_PRACTICE_OVERCLAIMS,
+        ...storyGuardsFor(refs),
+      ],
+    },
   };
 }
 
