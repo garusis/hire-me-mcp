@@ -124,15 +124,11 @@ jobs:
     # #362. Run all 30 base cases plus the 45 behavioral cases.
     # Keep both case limits and the release-readiness job in sync with
     # EVAL_CASES.length. scripts/ci/eval-budget-sync.test.mjs guards the
-    # defaults. Retain the existing token and cost safeguards.
-    #
-    # #296. The original 66-case run aborted via BudgetExceededError at
-    # 700,980 tokens (already over the 690,000 cap) with cases still left
-    # to run. EVAL_MAX_TOTAL_TOKENS is temporarily raised well above any
-    # plausible full-run total so this run can complete and report its
-    # REAL total token usage, which will replace this placeholder with a
-    # properly margined number using the same methodology as #75/#143
-    # (measured total × ~1.6). EVAL_RPM_LIMIT stays at
+    # defaults. The 68-case baseline recorded 1,260,974 tokens. Replaying
+    # story lookups adds an estimated 34,451 tokens and the seven new
+    # cases recorded 208,019. The 1.8M cap leaves about 20% above the
+    # 1.503M projection for variation in tool calls and response length.
+    # EVAL_RPM_LIMIT stays at
     # the package default (10) — since #282 that means 10 real PROVIDER
     # REQUESTS per rolling minute, throttled at the model boundary
     # (`packages/agent/src/evals/rate-limit.ts`), not 10 cases per minute;
@@ -153,10 +149,7 @@ jobs:
     # (summary render, artifact upload) reference.
     env:
       EVAL_MAX_CASES: ${{ github.event.inputs.max_cases || '75' }}
-      # Temporary calibration ceiling — see the comment above. Will be
-      # replaced with measured-total × ~1.6 once this run reports its real
-      # total token usage.
-      EVAL_MAX_TOTAL_TOKENS: "1500000"
+      EVAL_MAX_TOTAL_TOKENS: "1800000"
       EVAL_MAX_COST_USD: "3"
     steps:
       - name: Checkout

@@ -44,7 +44,7 @@ function readWorkflow(relativePath) {
  * single-occurrence-per-file `KEY: <value>` env lines both workflows
  * actually use. Handles two shapes seen in the real files:
  *
- *   EVAL_MAX_TOTAL_TOKENS: "1500000"                         (quoted literal)
+ *   EVAL_MAX_TOTAL_TOKENS: "1800000"                         (quoted literal)
  *   EVAL_MAX_CASES: ${{ github.event.inputs.max_cases || '75' }}  (GH
  *     expression with a single-quoted fallback — the value the normal
  *     PR/push route actually uses, since `github.event.inputs.max_cases`
@@ -93,7 +93,7 @@ test("the documented full run uses the same case, token and cost caps", () => {
   const readme = readFileSync(`${REPO_ROOT}/packages/agent/README.md`, "utf8");
   assert.ok(
     readme.includes(
-      `EVAL_MAX_CASES=${DATASET_SIZE} EVAL_MAX_TOTAL_TOKENS=1500000 EVAL_MAX_COST_USD=3 pnpm eval:agent`,
+      `EVAL_MAX_CASES=${DATASET_SIZE} EVAL_MAX_TOTAL_TOKENS=1800000 EVAL_MAX_COST_USD=3 pnpm eval:agent`,
     ),
   );
 });
@@ -101,12 +101,13 @@ test("the documented full run uses the same case, token and cost caps", () => {
 test("the agent guide accounts for all 45 behavioral cases in the full run", () => {
   const readme = readFileSync(`${REPO_ROOT}/packages/agent/README.md`, "utf8");
   assert.match(readme, /75 cases include 30 base questions and all 45 behavioral cases/);
+  assert.match(readme, /75 cases with limits of 1,800,000 tokens and \$3 estimated cost per run/);
 });
 
 test("both full runs retain the token and cost safeguards", () => {
   for (const path of [AGENT_EVALS_PATH, RELEASE_READINESS_PATH]) {
     const yamlText = readWorkflow(path);
-    assert.equal(extractEnvNumber(yamlText, "EVAL_MAX_TOTAL_TOKENS"), 1_500_000);
+    assert.equal(extractEnvNumber(yamlText, "EVAL_MAX_TOTAL_TOKENS"), 1_800_000);
     assert.equal(extractEnvNumber(yamlText, "EVAL_MAX_COST_USD"), 3);
   }
 });

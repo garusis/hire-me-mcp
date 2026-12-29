@@ -135,7 +135,7 @@ jobs:
           # scripts/ci/eval-budget-sync.test.mjs checks these caps against
           # agent-evals.yml. The CLI defaults only cover a local sample.
           EVAL_MAX_CASES: "75"
-          EVAL_MAX_TOTAL_TOKENS: "1500000"
+          EVAL_MAX_TOTAL_TOKENS: "1800000"
           EVAL_MAX_COST_USD: "3"
         run: pnpm certify:production
 

@@ -710,7 +710,7 @@ pnpm eval:agent                          # root proxy — same as the filtered c
 pnpm --filter @hire-me-mcp/agent eval:agent
 
 # A full-dataset run, matching what CI runs (default local run is budget-capped to 8 cases):
-EVAL_MAX_CASES=75 EVAL_MAX_TOTAL_TOKENS=1500000 EVAL_MAX_COST_USD=3 pnpm eval:agent
+EVAL_MAX_CASES=75 EVAL_MAX_TOTAL_TOKENS=1800000 EVAL_MAX_COST_USD=3 pnpm eval:agent
 
 # Run just the current-role questions and keep their report separate.
 EVAL_CASE_IDS=exact-dark-matter-current-role,grounded-dark-matter-responsibilities \
@@ -743,7 +743,8 @@ its own project so one surface cannot starve another: production chat, Preview-d
 allowance, shared with `retrieval-eval` and anyone running this suite locally against the same
 key. The required `preview-e2e` job spends none of it: since #264 its chat assertions run against
 a scripted, model-free response path. The agent and release-readiness workflows both run all
-75 cases with limits of 1,500,000 tokens and $3 estimated cost per run.
+75 cases with limits of 1,800,000 tokens and $3 estimated cost per run.
+The token cap allows about 20% above the projected 1.503 million tokens for the expanded corpus.
 A full run can use several provider requests per case. Check the report's `complete` flag,
 `unexecutedCaseIds` and case count before treating a run as full coverage.
 `EVAL_RPM_LIMIT` (default 10) caps real provider requests per rolling minute — counted at the model
