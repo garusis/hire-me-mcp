@@ -1,11 +1,12 @@
 # Career stories — corpus review checklist (#290)
 
-One `CareerStory` per file. Every file was authored from an owner-approved
+One `CareerStory` per file. Stories 001–016 each come from an owner-approved
 story comment on issue #290; the story `id`, `experienceId`,
 `relatedExperienceIds`, competencies, and `retrievalTags` are copied
 unchanged from that comment, and the narrative sections are the approved
 public narrative split into situation / task / actions / results /
-reflection. Retrieval questions are deliberately **not** persisted here
+reflection. Stories 017–019 use the first-person accounts and owner clarification in #356
+and the reviewed field map in #358. Retrieval questions are deliberately **not** persisted here
 (they are the #295 authoring pool).
 
 Story bodies are served only through explicit MCP or chat queries. They
@@ -38,13 +39,17 @@ career evidence the claim is also visible in.
 | 014 | `belatrix-destructive-deployment-accountability` | 2026-09-01 | Project-level allowlist and pipeline controls; org-wide protections by others; normal access restored after ~a month. Source: approved comment; `experience/belatrix…summary` (led the team). | Affected only a shared development environment, never production or customer data (#305 pt 9). Org-wide protections explicitly not Marcos's implementation. |
 | 015 | `house-numbers-cross-service-debugging-skill` | 2026-09-01 | Shared, versioned process adopted by on-call engineers; alert-to-agent automation implemented by another engineer; consistent initial diagnosis. Source: approved comment; `experience/house-numbers…highlights.4` (observability, incident response). | Automation credited to another engineer; proposal not presented as final authority. |
 | 016 | `house-numbers-ai-pivot-after-paternity-leave` | 2026-09-01 | Stayed; became one of the engineers building the production LLM/agentic systems; teammates trust his judgment. Source: approved comment; `experience/house-numbers…summary`. | "One of the engineers", not the sole builder. No PoC-to-production inflation (#300). |
+| 017 | `house-numbers-conditional-approval-agent-planning` | #356 | Marcos tested the retry button in development. The feature shipped to production. After real retries, Claude confirmed the New Relic trace in later sessions. Source is the owner clarification in #356. | No success rate or claim that every retry was verified. Reuse discovery and fresh reviews became a practice after repeated experiences. |
+| 018 | `house-numbers-repeat-upload-agent-qa` | #356 | Borrowers stopped reporting failed uploads. In every investigated case the missing file had arrived and was later renamed, archived or moved. Same page and outcomes as 008. | Two in three is an estimate. Marcos observed the missing return path in development. The two-upload test describes what he would ask agents to do today. |
+| 019 | `house-numbers-front-agent-research-verification` | #356 | Marcos closed reopened conversations manually. He found the combined Front endpoint already in use elsewhere and asked Claude to reuse it. The team shipped that fix successfully. | The notification flood was a risk Marcos anticipated when considering a temporary status change. Independent parallel research became his practice over time. |
 
 ## Authoring rules applied
 
 - One primary competency and at most five distinct supporting ones from
   `src/schemas/competency.ts`; no retrieval tag equals a competency.
-- Retrieval tags are the minimized, owner-reviewed sets from #305 decision 3
-  (6-15 per story, 176 assignments, 166 distinct values across the corpus).
+- Stories 001–016 retain the #305 tag counts (176 assignments, 166 distinct).
+  With seven tags each for 017–019, the corpus has 197 assignments and 185
+  distinct values, with 6–15 tags per story.
 - No story exists for a role without an owner-approved event (Jarvi Games has
   none by decision; #305 point 1).
 - The document-extraction PoC has no story: the owner paused that candidate
@@ -61,7 +66,7 @@ copied verbatim into the parent experience's summary or highlights.
 ## Authoring a new story: truth and confidentiality checklist (#296)
 
 Before adding a new `CareerStory` file, work through this list — it distills the review discipline
-the 16 stories above were already held to (see the result-claim table and #305's review points),
+the original 16 stories were held to (see the result-claim table and #305's review points),
 stated forward for the next story rather than backward as a review record:
 
 1. **Source every claim to an owner-approved record.** A story's situation/task/actions/results/

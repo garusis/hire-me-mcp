@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import type { CareerDataset } from "@hire-me-mcp/career-data";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { createContentCareerDataRepository } from "../repository.js";
 import {
   chunkCareerData,
@@ -12,7 +12,9 @@ import {
   chunkSkill,
   chunkStory,
   chunkWriting,
+  DEFAULT_MAX_TOKENS,
 } from "./index.js";
+import { renderStory } from "./render.js";
 
 const realContentDir = fileURLToPath(new URL("../../../career-data/content/", import.meta.url));
 
@@ -385,8 +387,33 @@ describe("chunkCareerData — real dataset story coverage (#296)", () => {
   const chunks = chunkCareerData(dataset);
   const storyChunks = chunks.filter((chunk) => chunk.sourceType === "story");
 
-  it("has all 16 authored stories in the real content directory", () => {
-    expect(dataset.stories).toHaveLength(16);
+  it("has all 19 authored stories in the real content directory", () => {
+    expect(dataset.stories).toHaveLength(19);
+  });
+
+  it.each([
+    "house-numbers-conditional-approval-agent-planning",
+    "house-numbers-repeat-upload-agent-qa",
+    "house-numbers-front-agent-research-verification",
+  ])("keeps the complete reflection for %s within the default token budget", (id) => {
+    const story = dataset.stories.find((story) => story.id === id);
+    assert(story?.reflection);
+    const role = dataset.experience.find((entry) => entry.id === story.experienceId);
+    assert(role);
+    const reflection = `Reflection: ${story.reflection}`;
+    expect(renderStory(story, role, []).body.endsWith(reflection)).toBe(true);
+
+    // A reflection may span overlapping chunks (019). Check each sentence
+    // verbatim, in order, without requiring it all to fit in a single chunk.
+    const chunksForStory = storyChunks.filter((chunk) => chunk.sourceId === id);
+    let remaining = chunksForStory.map((chunk) => chunk.text).join("\n");
+    for (const sentence of reflection.split(/(?<=[.!?]) /)) {
+      expect(remaining).toContain(sentence);
+      remaining = remaining.slice(remaining.indexOf(sentence) + sentence.length);
+    }
+    for (const chunk of chunksForStory) {
+      expect(chunk.tokenCount).toBeLessThanOrEqual(DEFAULT_MAX_TOKENS);
+    }
   });
 
   it("produces at least one chunk for every authored story, with a matching sourceId", () => {
@@ -419,8 +446,9 @@ describe("chunkCareerData — real dataset story coverage (#296)", () => {
   // the same chunk-size boundary — count stayed 90 then. The House Numbers role
   // title change to "Staff Engineer" (Dark Matter acquisition) shortened every
   // House Numbers story header, so two stories now fit one fewer chunk: 88.
+  // #359 adds nine chunks across stories 017–019 (2, 3 and 4 respectively).
   it("records the exact total story-chunk count for the production reindex handoff", () => {
-    expect(storyChunks.length).toBe(88);
+    expect(storyChunks.length).toBe(97);
   });
 });
 
