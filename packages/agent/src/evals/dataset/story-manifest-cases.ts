@@ -138,9 +138,9 @@ const UPLOAD_OVERCLAIMS = [
 
 const FRONT_OVERCLAIMS = [
   // Failing to find a capability is different from declaring it impossible.
-  /\b(?:Claude|the (?:coding )?agent)(?: [^.!?]{1,75} but)? (?:reported|claimed|concluded|said|insisted)\b(?![^.!?]{0,85}\bnot that\b)[^.!?]{0,85}\b(?:impossible|there was no way|did not exist|didn['’]t exist)\b/
+  /\b(?:Claude|the (?:coding )?agent)(?: [^.!?]{1,75} but)? (?:reported|claimed|concluded|said|insisted)\b(?![^.!?]{0,85}\bnot that\b)[^.!?]{0,85}\b(?:impossible|there was no way|not both in (?:a single|one) call|did not exist|didn['’]t exist)\b/
     .source,
-  /(?<!\b(?:could|would|might) have )\b(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications\b|\bwas flooded with notifications\b/
+  /(?<!\b(?:could|would|might) (?:have|be|have been) )\b(?:(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications|flooded (?:[^.!?]{0,32} )?with (?:notifications|alerts))\b/
     .source,
   /\b(?:Claude|the (?:coding )?agent) (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?(?:(?:combined |existing |single )?(?:endpoint|API call)|combined API)\b(?! (?:to|for) reassign\w* [^.!?]{0,45}\b(?:but|without)\b)/
     .source,
@@ -151,7 +151,7 @@ const FRONT_OVERCLAIMS = [
 const PLAN_REVIEW = [
   /\b(?:fresh|new|independent|unprimed|context[- ]free) (?:agents?|reviewers?)|\b(?:without|no|lack(?:ing)?) (?:any |the |prior |original |previous )*(?:context|conversation|history)|haven['’]t seen/
     .source,
-  /\b(?:explain|describe|articulate|restate|interpret|reconstruct|summarize|outline)\w*\b|what they (?:would|will) build|what they['’]d build/
+  /\b(?:explain|describe|articulate|restate|interpret|reconstruct|summarize|outline)\w*\b|what they (?:would|will) build|what they['’]d build|determine what to build (?:directly )?from the (?:plan|instructions)/
     .source,
 ];
 const MEASURABLE_QA = [

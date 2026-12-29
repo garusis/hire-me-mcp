@@ -389,6 +389,14 @@ describe("House Numbers coding-agent stories (#362)", () => {
     ],
     [
       planning,
+      "Claude omitted task creation and matching. Marcos asked to reuse the workflow. He hands instructions to unprimed agents to check clarity from scratch.",
+    ],
+    [
+      upload,
+      "In development, after uploading the first file, he couldn't get back to the form to send another one. He now sets measurable goals.",
+    ],
+    [
+      planning,
       "Claude missed creating and linking tasks to requirements. Marcos pointed it at the existing workflow. He now has other agents read the plan from scratch.",
     ],
     [

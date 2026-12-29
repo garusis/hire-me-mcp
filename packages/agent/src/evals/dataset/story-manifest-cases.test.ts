@@ -834,6 +834,10 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
 
     it.each([
       [
+        planning,
+        "He hands the instructions to unprimed agents to check clarity from scratch, repeating the cycle until an agent can determine what to build directly from the plan.",
+      ],
+      [
         qa,
         "Marcos now sets measurable QA goals, defines test plans, and has agents verify each user-facing goal before he performs the final manual QA.",
       ],
@@ -950,6 +954,16 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         research,
         "Claude said it couldn't find such a call, not that it was impossible.",
         "Claude said the combined call was impossible.",
+      ],
+      [
+        research,
+        "He worried that a temporary reopening could have flooded teammate inboxes with alerts.",
+        "The initial release inadvertently reopened resolved conversations and flooded teammate inboxes with alerts.",
+      ],
+      [
+        research,
+        "Claude found a way to reassign conversations but could not find a way to do both in one call.",
+        "Claude claimed the Front API could reassign conversations or change their status, but not both in a single call.",
       ],
       [planning, "The development test came first.", "Verification stopped in development."],
       [
