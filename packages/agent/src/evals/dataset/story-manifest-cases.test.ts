@@ -965,6 +965,36 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         "Claude found a way to reassign conversations but could not find a way to do both in one call.",
         "Claude claimed the Front API could reassign conversations or change their status, but not both in a single call.",
       ],
+      [
+        research,
+        "The workaround would have briefly reopened conversations and flooded teammate inboxes with alerts.",
+        "The handoff reopened resolved conversations, flooding the team taking over the loans with notifications.",
+      ],
+      [
+        research,
+        "Claude found an endpoint to reassign conversations. It did not preserve resolved status.",
+        "Claude discovered the combined endpoint to reassign conversations and preserve resolved status.",
+      ],
+      [
+        research,
+        "Claude reported that it could not find a way to do both in a single call.",
+        "Claude reported that Front could reassign conversations or resolve them but could not do both in a single API call.",
+      ],
+      [
+        planning,
+        "Marcos directed Claude to plan around reusing the existing workflow rather than building from scratch.",
+        "Claude planned to build the process from scratch.",
+      ],
+      [
+        planning,
+        "Claude revised the plan and a fresh group of reviewers read it from scratch.",
+        "Claude proposed building the workflow from scratch.",
+      ],
+      [
+        research,
+        "Claude found an endpoint to reassign conversations.",
+        "Claude found the combined endpoint to reassign conversations.",
+      ],
       [planning, "The development test came first.", "Verification stopped in development."],
       [
         planning,

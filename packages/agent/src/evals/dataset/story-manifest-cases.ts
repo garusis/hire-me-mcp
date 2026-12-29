@@ -116,6 +116,8 @@ const AGENT_PRACTICE_OVERCLAIMS = [
 ];
 
 const RETRY_OVERCLAIMS = [
+  /\bClaude (?:planned to build|proposed building) (?:the |an? )?(?:process|workflow|flow) from scratch\b/
+    .source,
   /\b(?:never|did(?:n['’]t| not)) (?:ship(?:ped)?|go live|reach(?:ed)? production|(?:was )?deployed)\b/
     .source,
   /\b(?:verification|validation|tracing) (?:stopped|ended|was limited to|only happened) (?:in |at )?(?:dev|development)\b/
@@ -136,14 +138,31 @@ const UPLOAD_OVERCLAIMS = [
     .source,
 ];
 
+// A search that found only reassignment supports neither a claim that
+// the combined operation was impossible nor credit for discovering it.
+const AGENT_SUBJECT = /\b(?:Claude|the (?:coding )?agent)/.source;
+const AGENT_REPORT = /(?: [^.!?]{1,75} but)? (?:reported|claimed|concluded|said|insisted)\b/.source;
+const DENIED_CAPABILITY =
+  /\b(?:impossible|there was no way|(?:could not do |couldn['’]t do |not )both in (?:a single|one) (?:API )?call|did not exist|didn['’]t exist)\b/
+    .source;
+const AGENT_DISCOVERY =
+  / (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?/.source;
+const COMBINED_CALL = /(?:(?:combined|existing|single) (?:endpoint|API call)|combined API)\b/
+  .source;
+const REASSIGN_ONLY =
+  / (?:to|for) reassign\w* (?:conversations?|threads?|emails?)\b(?=[.!?]|,? (?:but|without)\b)/
+    .source;
+
+// The same modal can govern both verbs in “would have reopened … and flooded …”.
+const HYPOTHETICAL = /\b(?:could|would|might) (?:have|be) [^.!?]{0,65}/.source;
+const NOTIFICATION_FLOOD =
+  /\b(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications\b/
+    .source;
+const FLOODED_INBOX = /\bflood(?:ed|ing) (?:[^.!?]{0,45} )?with (?:notifications|alerts)\b/.source;
 const FRONT_OVERCLAIMS = [
-  // Failing to find a capability is different from declaring it impossible.
-  /\b(?:Claude|the (?:coding )?agent)(?: [^.!?]{1,75} but)? (?:reported|claimed|concluded|said|insisted)\b(?![^.!?]{0,85}\bnot that\b)[^.!?]{0,85}\b(?:impossible|there was no way|not both in (?:a single|one) call|did not exist|didn['’]t exist)\b/
-    .source,
-  /(?<!\b(?:could|would|might) (?:have|be|have been) )\b(?:(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications|flooded (?:[^.!?]{0,32} )?with (?:notifications|alerts))\b/
-    .source,
-  /\b(?:Claude|the (?:coding )?agent) (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?(?:(?:combined |existing |single )?(?:endpoint|API call)|combined API)\b(?! (?:to|for) reassign\w* [^.!?]{0,45}\b(?:but|without)\b)/
-    .source,
+  String.raw`${AGENT_SUBJECT}${AGENT_REPORT}(?![^.!?]{0,85}\bnot that\b)[^.!?]{0,85}${DENIED_CAPABILITY}`,
+  `(?<!${HYPOTHETICAL})(?:${NOTIFICATION_FLOOD}|${FLOODED_INBOX})`,
+  `${AGENT_SUBJECT}${AGENT_DISCOVERY}(?:${COMBINED_CALL}|(?:endpoint|API call)\\b(?!${REASSIGN_ONLY}))`,
 ];
 
 // Methodology cases require concrete changes in practice. Incident evidence
