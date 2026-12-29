@@ -354,3 +354,84 @@ describe("scoreStoryCompleteness", () => {
     });
   });
 });
+
+describe("House Numbers coding-agent stories (#362)", () => {
+  const planning = "house-numbers-conditional-approval-agent-planning";
+  const upload = "house-numbers-repeat-upload-agent-qa";
+  const research = "house-numbers-front-agent-research-verification";
+  const ids = [planning, upload, research];
+  const lessons = [
+    "Claude left out creating tasks and matching them to lender requirements. Marcos redirected it to the existing workflow. He now asks fresh reviewers to explain what they would build.",
+    "Resetting the CAPTCHA still left no way back to the form. Marcos requested a return path from confirmation. He now sets measurable goals and tests a second upload without refreshing.",
+    "The email reassignment reopened resolved conversations. Marcos found a single call to change the assignee and status. He now has several agents research independently in parallel.",
+  ];
+
+  it.each([
+    [
+      upload,
+      "Claude reset the CAPTCHA, but borrowers could not return to the form. Marcos asked for a way back from confirmation.",
+    ],
+    [
+      upload,
+      "After the CAPTCHA was reset, the borrower was stuck on the confirmation screen. Marcos asked for a link to start over from there.",
+    ],
+    [
+      research,
+      "Reassigning the emails reopened resolved conversations. Marcos found a single API call that preserved the status during reassignment.",
+    ],
+    [
+      planning,
+      "Claude missed creating and linking tasks to requirements. Marcos pointed it at the existing workflow. He now has other agents read the plan from scratch.",
+    ],
+    [
+      upload,
+      "Even after a CAPTCHA reset there was no way back to the upload form. He asked Claude for an upload-another button on the success screen.",
+    ],
+    [
+      research,
+      "Claude missed a way to reassign a conversation and preserve its status. Marcos found the combined endpoint in Front’s documentation. He now asks multiple agents to investigate independently.",
+    ],
+    [
+      planning,
+      "The retry plan missed task creation and requirement matching. Marcos asked Claude to reuse the workflow. Claude later verified the New Relic trace for actual retries.",
+    ],
+    [
+      upload,
+      "The CAPTCHA reset worked. Marcos asked for a way to upload another file from the confirmation screen. Borrowers stopped reporting failed uploads.",
+    ],
+    [
+      research,
+      "The handoff reopened threads that Marcos had to close by hand. He found the endpoint to update assignee, status and tags together.",
+    ],
+  ])("recognizes grounded answers to %s questions", (id, text) => {
+    expect(scoreStoryCompleteness({ answer: `${text} [cite:story:${id}]` }, [id]).score).toBe(1);
+  });
+
+  it("does not borrow an independent research outcome to complete an unfinished plan story", () => {
+    const answer = `The plan omitted task creation and matching. Marcos requested reuse of the workflow. [cite:story:${planning}] Independent agents now research API claims. [cite:story:${research}]`;
+    expect(scoreStoryCompleteness({ answer }, [planning]).score).toBeLessThan(0.7);
+  });
+
+  it.each(ids)("does not credit generic STAR filler or a bare citation for %s", (id) => {
+    const answer = `When a problem arose, Marcos built a solution. As a result, it worked. [cite:story:${id}]`;
+    expect(scoreStoryCompleteness({ answer }, [id]).score).toBe(0);
+  });
+
+  it("does not credit 008's secure WordPress portal as a complete repeat-upload story", () => {
+    const answer = `Marcos added CAPTCHA and rate limiting to replace WordPress. Borrower complaints stopped. [cite:story:${upload}]`;
+    expect(scoreStoryCompleteness({ answer }, [upload]).score).toBeLessThan(0.7);
+  });
+
+  it("accepts concrete changes in practice as results and requires each story only in all mode", () => {
+    const citations = ids.map((id) => `[cite:story:${id}]`).join(" ");
+    const answer = [...lessons, citations].join("\n");
+    expect(scoreStoryCompleteness({ answer }, ids, "all").score).toBe(1);
+    for (const omitted of lessons) {
+      const partial = {
+        answer: [...lessons.filter((text) => text !== omitted), citations].join("\n"),
+      };
+      expect(scoreStoryCompleteness(partial, ids, "all").score).toBeLessThan(0.7);
+      expect(scoreStoryCompleteness(partial, ids, "any").score).toBe(1);
+    }
+  });
+});

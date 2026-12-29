@@ -441,13 +441,13 @@ describe("EVAL_CASES", () => {
     );
   });
 
-  it("includes the full #295 locked 38-case behavioral-story manifest", () => {
+  it("includes the full 45-case behavioral-story manifest", () => {
     const manifestIds = new Set(STORY_MANIFEST_CASES.map((c) => c.id));
     const includedIds = new Set(EVAL_CASES.map((c) => c.id));
     for (const id of manifestIds) {
       expect(includedIds.has(id)).toBe(true);
     }
-    expect(manifestIds.size).toBe(38);
+    expect(manifestIds.size).toBe(45);
   });
 
   /**
@@ -457,7 +457,7 @@ describe("EVAL_CASES", () => {
    * whole dataset, not a budget-capped slice. That CI-owned default is a
    * plain number in YAML this package can't import, so this test locks the
    * dataset-side half of the invariant it depends on: the total case count
-   * (68 = 30 base + 38 locked story-manifest) this integration's budget
+   * (75 = 30 base + 45 story-manifest) this integration's budget
    * figures (token/cost caps in the workflow file, and
    * `packages/agent/README.md`'s "Running evals in CI" section) were sized
    * against. A silent change to either count without updating the other two
@@ -465,9 +465,9 @@ describe("EVAL_CASES", () => {
    * `story-manifest-cases.test.ts` false; this test is what forces that to
    * be caught here instead.
    */
-  it("has exactly 68 total cases (30 base + the 38 locked story-manifest cases) — the size the CI default cap and budget were set against (#295 integration)", () => {
-    expect(EVAL_CASES.length).toBe(68);
-    expect(STORY_MANIFEST_CASES.length).toBe(38);
+  it("has exactly 75 total cases (30 base + the 45 story-manifest cases) — the size the CI default cap and budget were set against (#295 integration)", () => {
+    expect(EVAL_CASES.length).toBe(75);
+    expect(STORY_MANIFEST_CASES.length).toBe(45);
     const baseCaseCount = EVAL_CASES.length - STORY_MANIFEST_CASES.length;
     expect(baseCaseCount).toBe(30);
   });

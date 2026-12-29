@@ -160,6 +160,32 @@ const STORY_FACT_ANCHORS: Readonly<Record<string, Readonly<Record<string, RegExp
     action: /on-call reporting command|reusable (?:agent )?skill/i,
     result: /versioned process|new relic|evidence.backed/i,
   },
+  // For #362 an observed incident outcome or a concrete change in practice
+  // can complete the story. Methodology questions also have their own
+  // answer assertions so an incident alone cannot answer those questions.
+  "house-numbers-conditional-approval-agent-planning": {
+    situation:
+      /task.{0,65}(?:match|link|map|requirement)|(?:match|link|map|creat|generat)\w*.{0,35}\btasks?\b/i,
+    action:
+      /(?:reus\w*|existing|already|same|current).{0,50}(?:workflow|process|pipeline|automation|flow)|workflow.{0,35}already/i,
+    result:
+      /new relic|real retries|(?:button|retry).{0,60}(?:production|shipped)|(?:fresh|blind|independent|context.free|new).{0,30}review|(?:fresh|other|independent) agents?.{0,55}(?:plan|from scratch|build)|(?:review|agents?).{0,60}(?:what they.{0,15}build|without.{0,15}context)/i,
+  },
+  "house-numbers-repeat-upload-agent-qa": {
+    situation: /captcha|(?:first|successful) (?:upload|submission)/i,
+    action:
+      /start over|(?:return|back|reopen|reach|restart).{0,40}form|(?:another|second|repeat|new) (?:upload|submission)|(?:upload|send|submit)[ -](?:an? )?(?:second|another|one more)/i,
+    result:
+      /(?:confirmation|success|thank.you) (?:screen|page|view|state)|(?:back|return).{0,30}from (?:the )?confirmation|(?:complaints?|reports?).{0,35}(?:stopped|ceased)|stopped reporting|without (?:a )?refresh|measurable (?:goals|objectives)/i,
+  },
+  "house-numbers-front-agent-research-verification": {
+    situation:
+      /re.?open\w*.{0,45}(?:conversation|thread|email|ticket)|(?:conversation|thread|handoff|reassign\w*).{0,65}re.?open|reassign\w*.{0,60}(?:resolved|status)/i,
+    action:
+      /(?:single|one|same|combined).{0,20}(?:call|endpoint|request|update)|(?:assignee|assignment).{0,45}status|(?:found|discover\w*|identified).{0,45}endpoint/i,
+    result:
+      /(?:clos|resolv)\w*.{0,45}(?:manually|by hand)|manually.{0,35}(?:clos|resolv)|(?:stay|remain|kept|keep|preserv)\w*.{0,30}(?:resolved|status)|without re.?open|(?:research|investigat|agents?).{0,55}(?:parallel|independent)|(?:parallel|independent).{0,35}(?:research|investigat)/i,
+  },
   "house-numbers-ai-pivot-after-paternity-leave": {
     situation: /paternity leave|b2c.{0,10}b2b|pivot/i,
     action: /spoke openly with .{0,10}cto|impostor syndrome/i,

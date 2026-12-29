@@ -7,17 +7,10 @@ name: Agent Evals
 # (non-zero exit) when a scorer aggregate drops below its committed
 # threshold (`packages/agent/src/evals/thresholds.ts`).
 #
-# #75 (epic #6) extended the dataset with RAG-grounded cases exercising the
-# agent's new `search-career` semantic-search tool — this job's "the
-# extended agent eval suite runs in CI" acceptance criterion — and is what
-# this workflow means by "wired in alongside the retrieval evals from #52"
-# (`retrieval-eval.yml`). This job now also requires `DATABASE_URL` (the
-# same repo secret `reindex-production.yml` uses) so `search-career` has a
-# real store to query — which means, per #296's production-completion
-# correction, it also spends the SAME `ci-embedding` allowance
-# `retrieval-eval.yml` does (real `search-career` calls embed the query),
-# not only `ci-generation` as originally documented here; see the
-# job-level note below and `scripts/ci/gemini-slot.mjs`.
+# #362. Evaluate the same revision through both tool paths. list-career-stories
+# reads the checkout, while search-career reads Neon. Fork a disposable branch
+# and index the checkout there so new stories are searchable before merge and
+# pushes to main do not race production reindexing. Lease both Gemini budgets.
 #
 # ## Why a SEPARATE workflow file, not a job in ci.yml
 #
@@ -31,7 +24,7 @@ name: Agent Evals
 #
 # The model is `gemini-3.5-flash-lite` free tier: 15 RPM / 500 RPD, SHARED
 # with live production chat traffic (see `packages/agent/README.md`'s
-# quota rationale table). Running the 68-case eval suite (real model
+# quota rationale table). Running the 75-case eval suite (real model
 # spend) on every PR — docs, unrelated packages, CI config — would burn
 # shared quota for no signal. But workflow-level `paths:` filtering is
 # BANNED here by the #176 lesson: a required check that never runs leaves
@@ -83,12 +76,8 @@ name: Agent Evals
 #
 # ## No-secrets / fork-PR behaviour
 #
-# `GOOGLE_GENERATIVE_AI_API_KEY` is a repository secret and is NEVER
-# provided to a workflow run triggered by a fork PR (GitHub withholds all
-# repo secrets from fork PRs by design). The `secrets-check` step below
-# detects that and the job exits early with an explicit `::notice::`
-# instead of failing red on an unauthenticated/misconfigured provider call
-# — same pattern as `ci.yml`'s `preview-e2e`/`lighthouse` jobs.
+# Fork and Dependabot PRs skip live calls. Relevant trusted runs must have
+# both the embedding/generation key and Neon branch credentials.
 on:
   pull_request:
     # No `paths:` filter (#176/#207 — see the module header). `labeled` is
@@ -101,9 +90,9 @@ on:
   workflow_dispatch:
     inputs:
       max_cases:
-        description: "Override EVAL_MAX_CASES for this run (default: full 68-case dataset)"
+        description: "Override EVAL_MAX_CASES for this run (default: full 75-case dataset)"
         required: false
-        default: "68"
+        default: "75"
 
 concurrency:
   group: agent-evals-${{ github.workflow }}-${{ github.ref }}
@@ -117,7 +106,7 @@ jobs:
     # must not eat the eval suite's own budget. Raised again, 30 -> 60, for
     # #295's default-cap increase (25 -> 66 cases): at EVAL_RPM_LIMIT's
     # default of 10 real provider requests/minute and ~2-3 requests per
-    # case, a full 68-case run paces itself over roughly 15-20 minutes of
+    # case, a full 75-case run paces itself over roughly 15-23 minutes of
     # deliberate rate-limit waiting alone, before accounting for the slot
     # lease wait and per-case model latency — 60 minutes keeps real margin
     # rather than being sized to the old 25-case run's own timeout.
@@ -132,7 +121,7 @@ jobs:
     # slot lease (see `scripts/ci/gemini-slot.mjs`), which queues any
     # number of runs and cancels none.
     #
-    # #349. Run all 30 base cases plus the 38 locked behavioral cases.
+    # #362. Run all 30 base cases plus the 45 behavioral cases.
     # Keep both case limits and the release-readiness job in sync with
     # EVAL_CASES.length. scripts/ci/eval-budget-sync.test.mjs guards the
     # defaults. Retain the existing token and cost safeguards.
@@ -149,7 +138,7 @@ jobs:
     # (`packages/agent/src/evals/rate-limit.ts`), not 10 cases per minute;
     # the old case-level throttle let a 2-3-request case overshoot the
     # model's 15 RPM ceiling, which is shared with production chat
-    # traffic. A 68-case run therefore takes on the order of 15-20+ minutes
+    # traffic. A 75-case run therefore takes on the order of 15-23+ minutes
     # of deliberate rate-limit waiting alone — the 60-minute job timeout
     # above covers it with margin for the slot lease wait and per-case
     # model latency on top.
@@ -163,7 +152,7 @@ jobs:
     # to the repo root, which is exactly the path the later steps
     # (summary render, artifact upload) reference.
     env:
-      EVAL_MAX_CASES: ${{ github.event.inputs.max_cases || '68' }}
+      EVAL_MAX_CASES: ${{ github.event.inputs.max_cases || '75' }}
       # Temporary calibration ceiling — see the comment above. Will be
       # replaced with measured-total × ~1.6 once this run reports its real
       # total token usage.
@@ -224,7 +213,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.event.pull_request.base.ref) || github.event.before }}
           TARGET_PACKAGE: "@hire-me-mcp/agent"
-          EXTRA_PATH_REGEX: '^(\.github/workflows/agent-evals\.yml|scripts/ci/eval-relevance|scripts/ci/eval-summary\.mjs|apps/web/app/api/chat/|packages/career-data/content/|packages/career-data/src/|packages/core/src/)'
+          EXTRA_PATH_REGEX: '^(\.github/workflows/agent-evals\.yml|scripts/ci/eval-relevance|scripts/ci/eval-summary\.mjs|scripts/ci/retrieval-eval/neon-branch\.mjs|apps/web/app/api/chat/|packages/career-data/content/|packages/career-data/src/|packages/core/src/)'
           OVERRIDE_LABEL: run-evals
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
@@ -234,30 +223,25 @@ jobs:
           fi
           node scripts/ci/eval-relevance.mjs
 
-      # Fork PRs never carry repo secrets, so GOOGLE_GENERATIVE_AI_API_KEY
-      # (and, since #75, DATABASE_URL — the interview agent's
-      # search-career tool needs both to run a real semantic-search tool
-      # call) are empty here — skip with an explicit notice instead of
-      # failing on an unauthenticated provider/DB call. See the module
-      # header above. DATABASE_URL points at the same production database
-      # `reindex-production.yml` reads/writes — a read-only ANN query
-      # against it is safe; there's no disposable-Neon-branch provisioning
-      # here the way `retrieval-eval.yml` does, since this job doesn't
-      # ingest anything. #207: this step also folds in the relevance
-      # decision above, same shape as retrieval-eval.yml's equivalent step.
-      - name: Check for required secrets (skips on fork PRs and irrelevant PRs)
+      - name: Check candidate index and Gemini credentials
         id: secrets-check
+        env:
+          RELEVANT: ${{ steps.relevance.outputs.relevant }}
+          UNTRUSTED: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]' || github.event.pull_request.user.login == 'dependabot[bot]') }}
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
         run: |
-          if [ "${{ steps.relevance.outputs.relevant }}" != "true" ]; then
+          if [ "$RELEVANT" != "true" ] || [ "$UNTRUSTED" = "true" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping agent-evals for an irrelevant change, fork or Dependabot PR."
             exit 0
           fi
-          if [ -z "${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}" ] || [ -z "${{ secrets.DATABASE_URL }}" ]; then
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping agent-evals — GOOGLE_GENERATIVE_AI_API_KEY and/or DATABASE_URL is unavailable (expected for fork PRs, which never receive repo secrets)."
-          else
-            echo "available=true" >> "$GITHUB_OUTPUT"
+          if [ -z "$GOOGLE_GENERATIVE_AI_API_KEY" ] || [ -z "$NEON_API_KEY" ] || [ -z "$NEON_PROJECT_ID" ]; then
+            echo "::error::Agent evals require GOOGLE_GENERATIVE_AI_API_KEY, NEON_API_KEY and NEON_PROJECT_ID."
+            exit 1
           fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
 
       # In-job serialization, replacing the old `gemini-free-tier` group
       # (#264 follow-up — see the job comment above and
@@ -290,6 +274,31 @@ jobs:
         if: steps.secrets-check.outputs.available == 'true'
         run: pnpm turbo run build --filter=@hire-me-mcp/core --filter=@hire-me-mcp/career-data --filter=@hire-me-mcp/agent
 
+      # The shared helper exports the branch DATABASE_URL via GITHUB_ENV.
+      - name: Create disposable Neon branch
+        id: neon-branch
+        if: steps.secrets-check.outputs.available == 'true'
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: node scripts/ci/retrieval-eval/neon-branch.mjs create
+
+      - name: Run migrations on the candidate branch
+        if: steps.secrets-check.outputs.available == 'true'
+        run: pnpm --filter @hire-me-mcp/core db:migrate
+
+      - name: Index candidate career data incrementally
+        if: steps.secrets-check.outputs.available == 'true'
+        env:
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          EMBED_MAX_TEXTS_PER_MINUTE: "80"
+        run: pnpm ingest
+
+      # Ingest and chat use separate processes with independent pacing windows.
+      - name: Let the embedding quota window clear
+        if: steps.secrets-check.outputs.available == 'true'
+        run: sleep 65
+
       # Safe diagnostic — never echoes the secret's value, only a SHA-256
       # fingerprint (first 16 hex chars) and its length. Exists to
       # distinguish two very different failure classes for "the eval step
@@ -314,7 +323,6 @@ jobs:
         if: steps.secrets-check.outputs.available == 'true'
         env:
           GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: pnpm eval:agent
 
       - name: Render job summary (per-scorer aggregates, verdict, totals)
@@ -334,3 +342,11 @@ jobs:
           path: packages/agent/eval-report.json
           retention-days: 30
           if-no-files-found: warn
+
+      - name: Delete disposable Neon branch
+        if: always() && steps.neon-branch.outcome == 'success'
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          NEON_BRANCH_ID: ${{ steps.neon-branch.outputs.branch-id }}
+        run: node scripts/ci/retrieval-eval/neon-branch.mjs delete
