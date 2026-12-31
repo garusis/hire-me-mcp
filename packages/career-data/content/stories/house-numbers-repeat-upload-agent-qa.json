@@ -1,0 +1,27 @@
+{
+  "id": "house-numbers-repeat-upload-agent-qa",
+  "experienceId": "house-numbers-2022-senior-full-stack-engineer",
+  "title": "Uploading one more file",
+  "primaryCompetency": "customer-focus",
+  "supportingCompetencies": ["process-improvement", "technical-judgment"],
+  "situation": "At House Numbers, we estimated that two out of every three document submissions through our WordPress page led to a borrower complaint or a support ticket.",
+  "task": "I was replacing that page with one that would let borrowers send us their mortgage documents and let us track what happened to each file. This was the same public upload page I redesigned for privacy and traceability.",
+  "actions": [
+    "While going through the pull request comments with Claude, my coding agent, I asked why borrowers had to refresh the entire page just to get a fresh CAPTCHA after a failed upload. Claude suggested changing the backend, which seemed like overkill to me. Why touch the backend if we could reset the CAPTCHA right there in the browser? I asked Claude to do that whenever an upload failed. Then I thought, what if my upload went through but I forgot a file? So I asked Claude to reset it after every submission.",
+    "The next day, when I tried the whole flow in our development environment, I realized we’d figured out how to handle the CAPTCHA for multiple submissions, but once I’d uploaded my first file, I couldn’t even get back to the form to send another one. I asked Claude to give borrowers a way to start another upload right from the screen they landed on after the first one."
+  ],
+  "results": [
+    "Once the new page went live, borrowers stopped reporting failed uploads.",
+    "When someone on our team couldn’t find a document, we could trace it. In every case we looked into, the file had arrived and someone had since renamed, archived or moved it."
+  ],
+  "reflection": "I’ve run into this a few times now. The fix works, but the person using it still can’t finish what they came to do. That’s a big reason I now set measurable goals for everything I work on, decide how to test each one, and review both the goals and the test plan before we start coding. For user-facing features, each test spells out what the user should be able to do and what they should see. Here I’d ask the agents to upload a file, return to the form from the confirmation screen, upload another file without refreshing the page, and confirm both went through. On every project, the agents verify each goal before I do the final round of manual QA myself.",
+  "retrievalTags": [
+    "repeat-upload",
+    "captcha-reset",
+    "confirmation-screen",
+    "without-refreshing",
+    "measurable-qa-goals",
+    "agent-testing",
+    "manual-qa"
+  ]
+}

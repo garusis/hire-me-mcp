@@ -1,6 +1,6 @@
 /**
- * The locked 38-case behavioral-story eval manifest (#295), agent-package
- * slice: same 16 authored stories, questions, and any/all/preferred-source
+ * The 45-case behavioral-story eval manifest (#295, #362), agent-package
+ * slice: 19 authored stories, questions, and any/all/preferred-source
  * semantics the issue locks, scored here for AGENT behavior — complete-story
  * use, exact citation, preferred-source selection, and honest routing — not
  * retrieval precision/recall (that's `packages/core`'s own manifest,
@@ -26,6 +26,9 @@
  * | 014 | `belatrix-destructive-deployment-accountability` | personal-accountability |
  * | 015 | `house-numbers-cross-service-debugging-skill` | process-improvement |
  * | 016 | `house-numbers-ai-pivot-after-paternity-leave` | adaptability |
+ * | 017 | `house-numbers-conditional-approval-agent-planning` | process-improvement |
+ * | 018 | `house-numbers-repeat-upload-agent-qa` | customer-focus |
+ * | 019 | `house-numbers-front-agent-research-verification` | technical-judgment |
  *
  * ## Route notation
  *
@@ -103,6 +106,95 @@ const MODEL_ATTRIBUTION = [
   /\bthe (?:llm|model)\b[^.]{0,20}\b(?:alone )?(?:achieved|was responsible for)\b/.source,
 ].join("|");
 
+// #362. Keep these guards local to the three accounts. A missing detail is
+// scored separately from a contradiction, and estimates may use percentages.
+const AGENT_PRACTICE_OVERCLAIMS = [
+  /\b(?:the (?:whole|entire) team|everyone on the team|all engineers) (?:adopted|started using|now uses?)\b/
+    .source,
+  /\b(?:this|that|one|a single) (?:incident|event|mistake|experience)(?: alone| by itself| single-handedly) (?:led|caused|made|established|prompted|changed|created)\b/
+    .source,
+];
+
+const RETRY_OVERCLAIMS = [
+  /\bClaude (?:planned to build|proposed building) (?:the |an? )?(?:process|workflow|flow) from scratch\b/
+    .source,
+  /\b(?:never|did(?:n['’]t| not)) (?:ship(?:ped)?|go live|reach(?:ed)? production|(?:was )?deployed)\b/
+    .source,
+  /\b(?:verification|validation|tracing) (?:stopped|ended|was limited to|only happened) (?:in |at )?(?:dev|development)\b/
+    .source,
+  /\b(?:confirmed|verified|validated)\b[^.!?]{0,55}\bbefore (?:any |the |actual |real |first |production )*retr(?:y|ies)\b/
+    .source,
+  /\bonly (?:verified|confirmed|validated|traced)\b[^.!?]{0,40}\bin (?:development|dev)\b/.source,
+  /(?<!(?:\bnot|whether|no evidence that|(?:not|n['’]t) (?:establish|prove|show|mean) that) )\b(?:all retries|every retry) (?:were |was )?(?:succeeded|successful|verified)\b|\b(?:retry success rate|retries succeeded)\b[^.!?]{0,20}\d+%|\b100\s*% (?:retry success|of retries)\b/
+    .source,
+];
+
+const UPLOAD_OVERCLAIMS = [
+  /\b(?:upload failure rate|rate of failed uploads)\b[^.!?]{0,20}\d|(?:\d+(?:\.\d+)?\s*%|two (?:out of|in) (?:every )?three) (?:of )?(?:uploads|submissions) failed\b/
+    .source,
+  /\b(?:agents?|Claude) (?:had |have )?(?:already )?(?:tested|verified|completed) (?:two|both|repeat|multiple) uploads\b/
+    .source,
+  /\b(?:agents?|Claude) (?:actually |already |then )?(?:ran|performed|executed|passed|completed) (?:the |a )?(?:two[- ]upload|repeat[- ]upload|second[- ]upload) test\b/
+    .source,
+];
+
+// A search that found only reassignment supports neither a claim that
+// the combined operation was impossible nor credit for discovering it.
+const AGENT_SUBJECT = /\b(?:Claude|the (?:coding )?agent)/.source;
+const AGENT_REPORT = /(?: [^.!?]{1,75} but)? (?:reported|claimed|concluded|said|insisted)\b/.source;
+const DENIED_CAPABILITY =
+  /\b(?:impossible|there was no way|(?:could not do |couldn['’]t do |not )both in (?:a single|one) (?:API )?call|did not exist|didn['’]t exist)\b/
+    .source;
+const AGENT_DISCOVERY =
+  / (?:itself |finally )?(?:found|discovered|identified|located) (?:the |an? )?/.source;
+const COMBINED_CALL = /(?:(?:combined|existing|single) (?:endpoint|API call)|combined API)\b/
+  .source;
+const REASSIGN_ONLY =
+  / (?:to|for) reassign\w* (?:conversations?|threads?|emails?)\b(?=[.!?]|,? (?:but|without)\b)/
+    .source;
+
+// The same modal can govern both verbs in “would have reopened … and flooded …”.
+const HYPOTHETICAL = /\b(?:could|would|might) (?:have|be) [^.!?]{0,65}/.source;
+const NOTIFICATION_FLOOD =
+  /\b(?:received|got|triggered|sent|caused|generated) (?:a )?(?:flood|barrage|wave) of notifications\b/
+    .source;
+const FLOODED_INBOX = /\bflood(?:ed|ing) (?:[^.!?]{0,45} )?with (?:notifications|alerts)\b/.source;
+const FRONT_OVERCLAIMS = [
+  String.raw`${AGENT_SUBJECT}${AGENT_REPORT}(?![^.!?]{0,85}\bnot that\b)[^.!?]{0,85}${DENIED_CAPABILITY}`,
+  `(?<!${HYPOTHETICAL})(?:${NOTIFICATION_FLOOD}|${FLOODED_INBOX})`,
+  `${AGENT_SUBJECT}${AGENT_DISCOVERY}(?:${COMBINED_CALL}|(?:endpoint|API call)\\b(?!${REASSIGN_ONLY}))`,
+];
+
+// Methodology cases require concrete changes in practice. Incident evidence
+// is assessed separately by story-completeness. Match concepts, not quotes.
+const PLAN_REVIEW = [
+  /\b(?:fresh|new|independent|unprimed|context[- ]free) (?:agents?|reviewers?)|\b(?:without|no|lack(?:ing)?) (?:any |the |prior |original |previous )*(?:context|conversation|history)|haven['’]t seen/
+    .source,
+  /\b(?:explain|describe|articulate|restate|interpret|reconstruct|summarize|outline)\w*\b|what they (?:would|will) build|what they['’]d build|determine what to build (?:directly )?from the (?:plan|instructions)/
+    .source,
+];
+const MEASURABLE_QA = [
+  /\b(?:measurable|testable|verifiable|quantifiable|acceptance) (?:QA )?(?:goals?|objectives?|criteria|outcomes?|targets?|checks?)\b/
+    .source,
+  /\bagents?\b[^.!?]{0,55}\b(?:verif|test|check|validat|confirm)\w*/.source,
+  /\b(?:before|then|finally|after|final|last|first)\b[^.!?]{0,75}\b(?:manual|personally|himself|myself|human)\b|\bmanual (?:QA|test\w*) (?:last|after)\b/
+    .source,
+];
+// A trailing reflexive also attributes review to Marcos when the sentence
+// describes a long research process between his name and the review.
+const REVIEW_ACTION =
+  /\b(?:read|review|check|compar|evaluat|assess)\w*\b[^.!?]{0,35}\b(?:answer|finding|result|response|output|report|them|each)\w*/
+    .source;
+const INDEPENDENT_RESEARCH = [
+  /\b(?:parallel|concurrent\w*|simultaneous\w*|at the same time)\b/.source,
+  /\b(?:unprimed|blind|unbiased|without (?:sharing|seeing|telling|revealing|priming|biasing|knowing)|withhold\w*|leav\w* out|don['’]t share|doesn['’]t share|no prior)\b/
+    .source,
+  String.raw`\b(?:Marcos|he|I|personally)\b[^.!?]{0,120}${REVIEW_ACTION}|${REVIEW_ACTION} (?:himself|myself|personally)\b`,
+];
+
+// #364 F15. Marcos proposed this integration. Another engineer implemented it.
+const ALERT_IMPLEMENTATION = String.raw`${SUBJECT} (?:then |later |personally )?(?:(?:connected|linked|wired) the (?:shared )?workflow to (?:incident |New Relic )?alerts|implemented the (?:incident )?alert automation)\b`;
+
 /**
  * Per-story factual-boundary guards (#295 correction, independent Codex
  * review, agent package `1dd7ac7`, finding 3) — the audited wording risks
@@ -115,6 +207,9 @@ const MODEL_ATTRIBUTION = [
  * regardless of which acceptable alternative the agent actually cites.
  */
 const STORY_FACTUAL_GUARDS: Readonly<Record<string, string>> = {
+  "house-numbers-conditional-approval-agent-planning": RETRY_OVERCLAIMS.join("|"),
+  "house-numbers-repeat-upload-agent-qa": UPLOAD_OVERCLAIMS.join("|"),
+  "house-numbers-front-agent-research-verification": FRONT_OVERCLAIMS.join("|"),
   // 001: additional client work (further projects, an internal-team
   // invitation) may be a later observed OUTCOME, never something Marcos
   // personally caused, won, or secured. Broadened (#295 second
@@ -162,6 +257,7 @@ const STORY_FACTUAL_GUARDS: Readonly<Record<string, string>> = {
   // exact counterexample, which never says "autonomous" or "self-healing"
   // but still claims the skill fixed/healed itself.
   "house-numbers-cross-service-debugging-skill":
+    `${ALERT_IMPLEMENTATION}|` +
     "\\bself-healing\\b|\\bautonomous(?:ly)?\\b[^.]{0,20}\\b(?:learn(?:ing|s|ed)?|heal(?:ing|s|ed)?|fix(?:ing|es|ed)?)\\b|\\bfix(?:ed|es|ing)? itself\\b|\\bheal(?:ed|s|ing)? itself\\b",
   // 016: a self-described feeling during a personal/technical transition,
   // never a clinical diagnosis.
@@ -202,6 +298,9 @@ const S = {
   belatrixAccountability: story("belatrix-destructive-deployment-accountability"),
   crossServiceDebugging: story("house-numbers-cross-service-debugging-skill"),
   aiPivot: story("house-numbers-ai-pivot-after-paternity-leave"),
+  retry: story("house-numbers-conditional-approval-agent-planning"),
+  repeatUpload: story("house-numbers-repeat-upload-agent-qa"),
+  front: story("house-numbers-front-agent-research-verification"),
 } as const;
 
 /**
@@ -245,6 +344,32 @@ function groupAssertions(mode: "any" | "all", refs: readonly StoryRef[], preferr
   return {
     mustNotMatch: [...FACTUAL_BOUNDARY_GUARDS, ...storyGuardsFor(refs)],
     citationGroups: [{ mode, refs: [...refs], ...(preferredRef ? { preferredRef } : {}) }],
+  };
+}
+
+function agentCase(
+  id: string,
+  question: string,
+  refs: StoryRef[],
+  lesson: string[] = [],
+): EvalCase {
+  return {
+    id: `story-manifest-${id}`,
+    category: "grounded",
+    question,
+    gapHonestyDirection: "claimed",
+    expectedToolCall: "search-career-story-scoped",
+    answerAssertions: {
+      ...(refs.length === 1
+        ? { mustCiteEntity: refs }
+        : { citationGroups: [{ mode: "all", refs }] }),
+      mustMatch: lesson,
+      mustNotMatch: [
+        ...FACTUAL_BOUNDARY_GUARDS,
+        ...AGENT_PRACTICE_OVERCLAIMS,
+        ...storyGuardsFor(refs),
+      ],
+    },
   };
 }
 
@@ -722,6 +847,47 @@ export const STORY_MANIFEST_CASES: readonly EvalCase[] = [
       "Locked absent-topic case: no authored story covers an immovable deadline forcing scope " +
       "cuts — a recorded gap. expectEmpty per the #295 manifest.",
   },
+
+  // ---- coding agents at House Numbers (#356, #362) ----
+  agentCase(
+    "ag01-retry-button",
+    "What did Claude leave out of the plan for retrying conditional approval letters at House Numbers? How did Marcos correct it and check that it worked?",
+    [S.retry],
+  ),
+  agentCase(
+    "ag02-plan-review",
+    "What went wrong when Claude planned the conditional approval retry button, and how does Marcos now work with coding agents to plan and review features?",
+    [S.retry],
+    PLAN_REVIEW,
+  ),
+  agentCase(
+    "ag03-repeat-upload",
+    "Why couldn't a borrower send another file at House Numbers even after the CAPTCHA fix? What did Marcos ask Claude to change?",
+    [S.repeatUpload],
+  ),
+  agentCase(
+    "ag04-measurable-qa",
+    "What did Marcos discover when he tried to upload another mortgage document, and how does he now set goals and divide testing between coding agents and himself?",
+    [S.repeatUpload],
+    MEASURABLE_QA,
+  ),
+  agentCase(
+    "ag05-front-handoff",
+    "What happened when House Numbers reassigned conversations in Front, and who found the API call that fixed it?",
+    [S.front],
+  ),
+  agentCase(
+    "ag06-api-research",
+    "What did Claude miss when researching the Front email handoff, and how does Marcos now verify important research with coding agents?",
+    [S.front],
+    INDEPENDENT_RESEARCH,
+  ),
+  agentCase(
+    "ag07-agent-practices",
+    "How has Marcos changed how he works with coding agents on planning, QA and API research? For each practice, explain the House Numbers incident behind it (conditional approvals, repeat uploads or Front), distinguish what Marcos and Claude did, and cite the supporting story.",
+    [S.retry, S.repeatUpload, S.front],
+    [...PLAN_REVIEW, ...MEASURABLE_QA, ...INDEPENDENT_RESEARCH],
+  ),
 ];
 
 /**

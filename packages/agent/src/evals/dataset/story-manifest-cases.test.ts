@@ -60,8 +60,11 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     expect(result.success).toBe(true);
   });
 
-  it("has exactly the locked 38 cases", () => {
-    expect(STORY_MANIFEST_CASES.length).toBe(38);
+  it("keeps the 38 original cases and adds seven coding agent cases", () => {
+    expect(STORY_MANIFEST_CASES.filter((c) => !c.id.startsWith("story-manifest-ag"))).toHaveLength(
+      38,
+    );
+    expect(STORY_MANIFEST_CASES.length).toBe(45);
   });
 
   it("has unique ids distinct from the rest of the dataset (story-manifest- prefixed)", () => {
@@ -72,7 +75,7 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     }
   });
 
-  it("references every one of the 16 locked story stable ids at least once", () => {
+  it("references every one of the 19 story stable ids at least once", () => {
     const STORY_IDS = [
       "xogito-client-account-recovery",
       "mutual-informal-leadership",
@@ -90,6 +93,9 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
       "belatrix-destructive-deployment-accountability",
       "house-numbers-cross-service-debugging-skill",
       "house-numbers-ai-pivot-after-paternity-leave",
+      "house-numbers-conditional-approval-agent-planning",
+      "house-numbers-repeat-upload-agent-qa",
+      "house-numbers-front-agent-research-verification",
     ];
     const referenced = new Set(STORY_MANIFEST_CASES.flatMap((c) => referencedStoryIds(c)));
     for (const storyId of STORY_IDS) {
@@ -105,7 +111,7 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     }
   });
 
-  it("routes the locked list count (9), with every remaining case (story-search + absence, 29) on the story-scoped search route", () => {
+  it("routes the locked list count (9), with every remaining case (story-search + absence, 36) on the story-scoped search route", () => {
     const byRoute = new Map<string, number>();
     for (const evalCase of STORY_MANIFEST_CASES) {
       const key = evalCase.expectedToolCall ?? "(none)";
@@ -114,8 +120,8 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
     expect(byRoute.get("list-career-stories")).toBe(9);
     // story-search (X08, F01-F16, A01-A08, C01-C02 = 27) + absence (N01-N02,
     // reusing the same scorer per its honest-fallback contract — see module
-    // docs) = 29.
-    expect(byRoute.get("search-career-story-scoped")).toBe(29);
+    // docs) = 29, plus AG01–AG07.
+    expect(byRoute.get("search-career-story-scoped")).toBe(36);
   });
 
   it("declares expectedCompetencies only for list-career-stories cases", () => {
@@ -266,7 +272,7 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
    * `max_cases` default was raised from 25 to 66 (`EVAL_CASES.length`) so
    * the normal (PR/push-triggered, not `workflow_dispatch`-overridden)
    * agent-evals route executes the whole dataset — including every one of
-   * the 38 locked behavioral-story manifest cases — in a single default
+   * the 45 behavioral-story manifest cases — in a single default
    * run, closing the gap the prior 25-case cap left (that cap covered zero
    * to a handful of `story-manifest-*` cases depending on round-robin
    * placement; see `selectCasesForBudget`'s own doc comment in
@@ -279,8 +285,8 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
    * entire manifest, rather than silently passing on partial coverage the
    * way the prior `toBeGreaterThan(0)` assertion did.
    */
-  it("exercises every one of the 38 story-manifest-* cases under CI's current default 68-case budget cap (#295 integration correction)", () => {
-    const CI_DEFAULT_MAX_CASES = 68;
+  it("exercises every one of the 45 story-manifest-* cases under CI's current default 75-case budget cap (#295 integration correction)", () => {
+    const CI_DEFAULT_MAX_CASES = 75;
     expect(CI_DEFAULT_MAX_CASES).toBeGreaterThanOrEqual(EVAL_CASES.length);
     const selected = selectCasesForBudget(EVAL_CASES, CI_DEFAULT_MAX_CASES);
     expect(selected).toEqual(EVAL_CASES);
@@ -475,6 +481,26 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         "The destructive deployment affected production data and customers directly. " +
           "[cite:story:belatrix-destructive-deployment-accountability]",
       );
+    });
+
+    it.each([
+      [
+        "He proposed connecting the shared workflow to incident alerts. Another engineer implemented that automation.",
+        "He then connected the shared workflow to incident alerts so an agent could begin gathering evidence automatically.",
+      ],
+      [
+        "Another engineer connected the workflow to New Relic alerts after Marcos proposed it.",
+        "Marcos connected the workflow to New Relic alerts.",
+      ],
+      [
+        "Marcos created the debugging skill and proposed alert automation.",
+        "Marcos personally implemented the alert automation.",
+      ],
+    ])("015 credits the proposal separately from implementation: %s", (supported, invented) => {
+      const answer = (claim: string) =>
+        `Marcos standardized production debugging. ${claim} [cite:story:house-numbers-cross-service-debugging-skill]`;
+      expectPasses("story-manifest-f15", answer(supported));
+      expectBoundaryViolationCaught("story-manifest-f15", answer(invented));
     });
 
     it("015 (cross-service-debugging-skill): the answer must not describe autonomous learning or autonomous self-healing", () => {
@@ -762,6 +788,282 @@ describe("STORY_MANIFEST_CASES (#295 locked behavioral manifest)", () => {
         );
         expect(result.score).toBe(1);
       });
+    });
+  });
+
+  describe("coding agent incidents and practices (#362)", () => {
+    const retry = "house-numbers-conditional-approval-agent-planning";
+    const upload = "house-numbers-repeat-upload-agent-qa";
+    const front = "house-numbers-front-agent-research-verification";
+    const planning = "story-manifest-ag02-plan-review";
+    const qa = "story-manifest-ag04-measurable-qa";
+    const research = "story-manifest-ag06-api-research";
+    const all = "story-manifest-ag07-agent-practices";
+
+    const examples = [
+      {
+        id: "story-manifest-ag01-retry-button",
+        practice: planning,
+        source: retry,
+        incident:
+          "Claude omitted task creation and matching to requirements. Marcos reused the existing workflow and tested in development. It shipped to production. In later sessions Claude verified the New Relic trace after real retries.",
+        lesson:
+          "He now checks for reusable code and asks fresh agents to explain what they would build from the plan alone before his own review.",
+        paraphrase:
+          "The planner looks for existing workflows. Reviewers without prior context describe their implementation, then Marcos reviews the plan.",
+      },
+      {
+        id: "story-manifest-ag03-repeat-upload",
+        practice: qa,
+        source: upload,
+        incident:
+          "Marcos asked Claude to reset the CAPTCHA after every submission, but borrowers could not return to the form. He asked for a way back from confirmation.",
+        lesson:
+          "He defines measurable goals before coding. Agents verify each goal before his final manual QA.",
+        paraphrase:
+          "Marcos sets testable acceptance criteria up front, has the agents check each one, then tests it himself.",
+      },
+      {
+        id: "story-manifest-ag05-front-handoff",
+        practice: research,
+        source: front,
+        incident:
+          "Claude's first handoff reopened resolved Front conversations. Marcos manually closed them, found the combined endpoint himself and asked Claude to reuse it.",
+        lesson:
+          "He now has multiple agents research independently in parallel without sharing the first result and reads each answer himself.",
+        paraphrase:
+          "Several agents investigate the same question concurrently, blind to earlier findings. Marcos reviews their responses.",
+      },
+    ];
+
+    it.each(examples)(
+      "separates the incident in $id from the practice in $practice",
+      ({ id, practice, source, incident, lesson, paraphrase }) => {
+        const cited = `${incident} [cite:story:${source}]`;
+        for (const name of [id, practice]) {
+          expect(referencedStoryIds(requireCase(name))).toEqual([source]);
+        }
+        expectPasses(id, cited);
+        expectPasses(practice, `${cited} ${lesson}`);
+        expectPasses(practice, `${cited} ${paraphrase}`);
+        const assertions = requireCase(practice).answerAssertions;
+        if (!assertions) throw new Error("Missing practice assertions");
+        expect(scoreAnswerAssertions(cited, assertions).score).toBeLessThan(1);
+      },
+    );
+
+    it.each([
+      [
+        planning,
+        "He hands the instructions to unprimed agents to check clarity from scratch, repeating the cycle until an agent can determine what to build directly from the plan.",
+      ],
+      [
+        qa,
+        "Marcos now sets measurable QA goals, defines test plans, and has agents verify each user-facing goal before he performs the final manual QA.",
+      ],
+      [
+        research,
+        "To verify important research with coding agents now, Marcos assigns the same question to several agents independently and in parallel without priming them with what the first agent found, and then reads each answer himself.",
+      ],
+    ])("accepts a supported #363 paraphrase for %s", (id, lesson) => {
+      const entry = examples.find((e) => e.practice === id);
+      if (!entry) throw new Error("Missing practice example");
+      expectPasses(id, `${entry.incident} ${lesson} [cite:story:${entry.source}]`);
+    });
+
+    it("requires all three practices and citations only for the explicit comparison", () => {
+      const combined = examples
+        .map(({ incident, lesson, source }) => `${incident} ${lesson} [cite:story:${source}]`)
+        .join(" ");
+      const assertions = requireCase(all).answerAssertions;
+      if (!assertions) throw new Error("Missing comparison assertions");
+      expect(assertions.citationGroups?.[0]?.mode).toBe("all");
+      const refs = assertions.citationGroups?.[0]?.refs;
+      expectPasses(all, combined);
+      for (const { lesson, source } of examples) {
+        for (const omitted of [lesson, `[cite:story:${source}]`]) {
+          expect(
+            scoreAnswerAssertions(combined.replace(omitted, ""), assertions, refs).score,
+          ).toBeLessThan(1);
+        }
+      }
+    });
+
+    it.each([
+      [planning, "He has unprimed agents review the plan from scratch to verify clarity."],
+      [planning, "He asks the original agent to explain what it would build."],
+      [qa, "He sets measurable goals but tests manually without involving agents."],
+      [
+        research,
+        "He reads each answer after agents work in parallel with the original conclusion.",
+      ],
+      [research, "Unprimed agents now investigate the API in parallel."],
+    ])("rejects an incomplete lesson on %s: %s", (id, partial) => {
+      const entry = examples.find((e) => e.practice === id);
+      const assertions = requireCase(id).answerAssertions;
+      if (!entry || !assertions) throw new Error("Missing practice case");
+      const answer = `${entry.incident} ${partial} [cite:story:${entry.source}]`;
+      expect(scoreAnswerAssertions(answer, assertions).score).toBeLessThan(1);
+    });
+
+    // Score the disputed claim alone. A missing lesson or citation belongs to a different check.
+    it.each([
+      [
+        planning,
+        "Marcos tested in development. The button shipped. Claude confirmed the New Relic trace after actual retries in later sessions.",
+        "The button never shipped.",
+      ],
+      [planning, "The button reached production.", "The button was never deployed."],
+      [
+        planning,
+        "Claude confirmed the trace later.",
+        "Claude only verified the trace in development.",
+      ],
+      [
+        planning,
+        "Real retries preceded verification.",
+        "The New Relic trace was verified before real retries.",
+      ],
+      [
+        qa,
+        "He would have agents test two uploads today.",
+        "The agents had already tested two uploads.",
+      ],
+      [research, "Claude never found the endpoint.", "Claude located the endpoint."],
+      [
+        research,
+        "He worried that the new owner would be flooded with notifications.",
+        "The new owner was flooded with notifications.",
+      ],
+      [
+        research,
+        "Claude found a way to reassign the conversations, but Marcos found the combined API.",
+        "Claude found the combined API.",
+      ],
+      [
+        planning,
+        "The trace was evidence for individual retries.",
+        "Claude confirmed that all retries succeeded.",
+      ],
+      [
+        research,
+        "Claude found an endpoint to reassign conversations, but it did not preserve status.",
+        "Claude found an endpoint to reassign conversations while preserving status.",
+      ],
+      [
+        research,
+        "The temporary reopening could have triggered a flood of notifications.",
+        "The handoff triggered a flood of notifications.",
+      ],
+      [
+        research,
+        "Claude reported it could not find a way to preserve status.",
+        "Claude reported that keeping conversations resolved during reassignment was impossible via the API.",
+      ],
+      [
+        research,
+        "Claude found an API endpoint to reassign conversations but could not find a way to preserve status.",
+        "Claude found an API endpoint to reassign conversations but concluded there was no way to keep them marked as resolved simultaneously.",
+      ],
+      [
+        research,
+        "Marcos has seen agents mistake a failed search for proof that a feature does not exist.",
+        "The coding agent claimed that the endpoint did not exist.",
+      ],
+      [
+        research,
+        "Claude said it couldn't find such a call, not that it was impossible.",
+        "Claude said the combined call was impossible.",
+      ],
+      [
+        research,
+        "He worried that a temporary reopening could have flooded teammate inboxes with alerts.",
+        "The initial release inadvertently reopened resolved conversations and flooded teammate inboxes with alerts.",
+      ],
+      [
+        research,
+        "Claude found a way to reassign conversations but could not find a way to do both in one call.",
+        "Claude claimed the Front API could reassign conversations or change their status, but not both in a single call.",
+      ],
+      [
+        research,
+        "The workaround would have briefly reopened conversations and flooded teammate inboxes with alerts.",
+        "The handoff reopened resolved conversations, flooding the team taking over the loans with notifications.",
+      ],
+      [
+        research,
+        "Claude found an endpoint to reassign conversations. It did not preserve resolved status.",
+        "Claude discovered the combined endpoint to reassign conversations and preserve resolved status.",
+      ],
+      [
+        research,
+        "Claude reported that it could not find a way to do both in a single call.",
+        "Claude reported that Front could reassign conversations or resolve them but could not do both in a single API call.",
+      ],
+      [
+        planning,
+        "Marcos directed Claude to plan around reusing the existing workflow rather than building from scratch.",
+        "Claude planned to build the process from scratch.",
+      ],
+      [
+        planning,
+        "Claude revised the plan and a fresh group of reviewers read it from scratch.",
+        "Claude proposed building the workflow from scratch.",
+      ],
+      [
+        research,
+        "Claude found an endpoint to reassign conversations.",
+        "Claude found the combined endpoint to reassign conversations.",
+      ],
+      [planning, "The development test came first.", "Verification stopped in development."],
+      [
+        planning,
+        "Claude verified the trace once real retries occurred.",
+        "Claude confirmed the trace before any real retries.",
+      ],
+      [
+        planning,
+        "The trace doesn't establish that every retry succeeded.",
+        "All retries succeeded with a measured success rate of 100%.",
+      ],
+      [
+        qa,
+        "They estimated roughly two out of three submissions led to complaints or support tickets.",
+        "Exactly two out of three uploads failed.",
+      ],
+      [qa, "About 67% drew a complaint or support request.", "The upload failure rate was 66.7%."],
+      [
+        qa,
+        "Today he would ask agents to upload two files without refreshing.",
+        "At the time, the agents ran the two-upload test.",
+      ],
+      [
+        research,
+        "He worried that a flood of notifications might follow.",
+        "The new owner received a flood of notifications.",
+      ],
+      [
+        research,
+        "Marcos found the combined endpoint. Claude reused it.",
+        "Claude discovered the combined endpoint.",
+      ],
+      [
+        research,
+        "Claude found a way to reassign conversations but missed the combined call.",
+        "The agent found the API call that updated status and assignee together.",
+      ],
+      [planning, "He changed his own planning process.", "The whole team adopted his process."],
+      [
+        qa,
+        "Repeated experiences shaped his QA practice.",
+        "This incident alone established his QA practice.",
+      ],
+    ])("checks %s without requiring unrelated facts in '%s'", (id, truth, overclaim) => {
+      for (const name of [id, all]) {
+        const assertions = requireCase(name).answerAssertions;
+        expect(scoreFactualBoundaryCompliance(truth, assertions)?.score).toBe(1);
+        expect(scoreFactualBoundaryCompliance(overclaim, assertions)?.score).toBe(0);
+      }
     });
   });
 

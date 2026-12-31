@@ -823,7 +823,11 @@ retuned; source ids don't). Four categories, weighted toward the two semantic se
   back at or above `absentTopicMinScore` (default `0.644`, `EVAL_RETRIEVAL_ABSENT_MIN_SCORE` env
   override) — matching `searchCareer`'s own inclusive (`>=`) `minScore` semantics.
 
-The dataset has 65 cases as of #350 (16 exact, 38 fuzzy, 6 cross-cutting and 5 absent-topic).
+The dataset has 74 cases as of #361 (20 exact, 43 fuzzy, 6 cross-cutting and 5 absent-topic).
+For the nine `story-h01` through `story-h09` queries, check the expected story in the
+story-scoped top five at the public search floor of 0.644. The four exact incident
+queries should rank it first. Inspect the scores as well as the ranks, since the
+retrieval report includes results below the public floor.
 The default window holds five results. Keep the required sources for each case within that limit.
 `src/eval-retrieval/dataset/validate-sources.test.ts` checks each source against the current career
 data offline.

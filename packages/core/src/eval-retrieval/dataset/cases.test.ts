@@ -169,7 +169,7 @@ describe("GOLDEN_QUERIES", () => {
     });
   });
 
-  describe("locked behavioral-story eval manifest (#295, 36 cases in retrieval per #307)", () => {
+  describe("behavioral-story eval manifest (#295, #307, #361)", () => {
     const STORY_IDS = [
       "xogito-client-account-recovery",
       "mutual-informal-leadership",
@@ -187,12 +187,16 @@ describe("GOLDEN_QUERIES", () => {
       "belatrix-destructive-deployment-accountability",
       "house-numbers-cross-service-debugging-skill",
       "house-numbers-ai-pivot-after-paternity-leave",
+      "house-numbers-conditional-approval-agent-planning",
+      "house-numbers-repeat-upload-agent-qa",
+      "house-numbers-front-agent-research-verification",
     ];
 
     const storyEntries = () => GOLDEN_QUERIES.filter((entry) => entry.id.startsWith("story-"));
 
-    it("adds exactly 36 story cases: 10 exact, 16 held-out fuzzy, 8 fuzzy any, 2 cross-cutting all (#307: behavioral absence moved to the agent eval)", () => {
-      const entries = storyEntries();
+    it("preserves the original 36 cases alongside nine coding-agent queries", () => {
+      expect(storyEntries()).toHaveLength(45);
+      const entries = storyEntries().filter((entry) => !entry.id.startsWith("story-h"));
       expect(entries).toHaveLength(36);
       expect(entries.filter((e) => e.category === "exact")).toHaveLength(10);
       expect(entries.filter((e) => e.category === "fuzzy")).toHaveLength(24);
@@ -200,7 +204,31 @@ describe("GOLDEN_QUERIES", () => {
       expect(entries.filter((e) => e.category === "absent-topic")).toHaveLength(0);
     });
 
-    it("every one of the 16 stable story ids is targeted by at least one story case", () => {
+    it.each([
+      ["h01", "house-numbers-conditional-approval-agent-planning", "exact"],
+      ["h02", "house-numbers-conditional-approval-agent-planning", "fuzzy"],
+      ["h03", "house-numbers-conditional-approval-agent-planning", "fuzzy"],
+      ["h04", "house-numbers-repeat-upload-agent-qa", "exact"],
+      ["h05", "house-numbers-repeat-upload-agent-qa", "fuzzy"],
+      ["h06", "house-numbers-repeat-upload-agent-qa", "fuzzy"],
+      ["h07", "house-numbers-front-agent-research-verification", "exact"],
+      ["h08", "house-numbers-front-agent-research-verification", "fuzzy"],
+      ["h09", "house-numbers-front-agent-research-verification", "exact"],
+    ])("%s targets its own coding-agent story", (code, sourceId, category) => {
+      const entry = storyEntries().find(({ id }) => id.startsWith(`story-${code}-`));
+      expect(entry).toMatchObject({
+        category,
+        expectedSources: [{ sourceType: "story", sourceId }],
+      });
+      expect(entry?.query).not.toContain(sourceId);
+      if (category === "fuzzy") {
+        expect(entry?.query).not.toMatch(
+          /house numbers|claude|front|mortgage|captcha|upload|new relic/i,
+        );
+      }
+    });
+
+    it("every one of the 19 stable story ids is targeted by at least one story case", () => {
       const targeted = new Set(
         storyEntries().flatMap((entry) =>
           entry.expectedSources.filter((s) => s.sourceType === "story").map((s) => s.sourceId),

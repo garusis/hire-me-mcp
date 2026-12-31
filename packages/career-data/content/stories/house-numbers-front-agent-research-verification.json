@@ -1,0 +1,25 @@
+{
+  "id": "house-numbers-front-agent-research-verification",
+  "experienceId": "house-numbers-2022-senior-full-stack-engineer",
+  "title": "Reassigning emails without reopening resolved conversations",
+  "primaryCompetency": "technical-judgment",
+  "supportingCompetencies": ["customer-focus", "risk-management", "process-improvement"],
+  "situation": "At House Numbers, we used Front as our shared inbox.",
+  "task": "I was automating email handoffs so that when someone on the mortgage team left the company, their conversations would go to whoever took over their loans.",
+  "actions": [
+    "I had my coding agent, Claude, look into how to do that in Front. It found a way to reassign a conversation but couldn’t find a way to keep it marked as resolved in the same API call. Claude built the first version based on what it found. When we tried it out as someone was leaving the team, the handoff reopened a bunch of conversations that I had to close again by hand.",
+    "For the second version, we considered saving each conversation’s status, reassigning it and then restoring the original status. That’s when I realized we’d still be reopening all those conversations, even if only for a moment. I put myself in the shoes of the person taking over those loans. Suddenly I’m getting a flood of notifications from Front. I drop what I’m doing, worried about all the work that just landed in my inbox, and by the time I open it, everything’s marked as resolved again. I’d seen the first version reopen conversations. I was imagining the notifications that workaround might trigger.",
+    "Claude still couldn’t find a way to do both things at once, so I dug into Front’s documentation myself. I found an endpoint that let us update the assignee, status and tags in a single call. And the worst part was, we were already using it elsewhere in our code. I asked Claude to reuse it for the handoff."
+  ],
+  "results": ["That’s what we shipped, and it worked without a hitch."],
+  "reflection": "I’ve seen “I couldn’t find it” turn into “it doesn’t exist” often enough that I’ve changed how I approach research with agents. When a decision hinges on an assumption like that, I give several agents the same question and have them research it independently, in parallel. I leave out what the first agent found and read each answer myself.",
+  "retrievalTags": [
+    "front",
+    "email-handoff",
+    "conversation-reassignment",
+    "resolved-status",
+    "coding-agent-api-research",
+    "parallel-research",
+    "unprimed-agents"
+  ]
+}

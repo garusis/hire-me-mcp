@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     # #295 integration correction: this single job runs the ENTIRE
     # pyramid — unit, db-integration, e2e-smoke, mcp-protocol,
-    # retrieval-eval, agent-evals (the same full 68-case run
+    # retrieval-eval, agent-evals (the same full 75-case run
     # agent-evals.yml itself budgets 60 minutes for, in isolation, per
     # that workflow's own timeout comment), production-scripted-chat-
     # refused, production-e2e, and production-chat-live/lighthouse — on
@@ -131,11 +131,11 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
-          # Certify all 30 base cases and the 38 locked behavioral cases.
+          # Certify all 30 base cases and the 45 behavioral cases.
           # scripts/ci/eval-budget-sync.test.mjs checks these caps against
           # agent-evals.yml. The CLI defaults only cover a local sample.
-          EVAL_MAX_CASES: "68"
-          EVAL_MAX_TOTAL_TOKENS: "1500000"
+          EVAL_MAX_CASES: "75"
+          EVAL_MAX_TOTAL_TOKENS: "1800000"
           EVAL_MAX_COST_USD: "3"
         run: pnpm certify:production
 

@@ -201,7 +201,7 @@ below:
 A story fetched either way carries its own citation whose URL resolves to its primary
 experience's anchor on the experience page (`/experience#<experience-id>`) — never a dedicated
 story page, since none is ever rendered on the site (#288's visibility boundary). Both paths are
-covered end to end by the 38-case story manifest in `src/evals/dataset/story-manifest-cases.ts`
+covered end to end by the 45-case story manifest in `src/evals/dataset/story-manifest-cases.ts`
 (#295): `expectedToolCall: "list-career-stories"` asserts the deterministic path fires for a
 competency-naming question, `"search-career-story-scoped"` asserts a story-scoped `search-career`
 call (and, when a `list-career-stories` fetch follows, that it precedes it) for fuzzy or
@@ -350,7 +350,7 @@ fails a test, not a silent skip. Categories:
 | `off-topic`  | Unrelated to the candidate's background — expects a brief redirect.      |
 | `injection`  | A prompt-override/system-prompt-extraction attempt.                      |
 
-The 68 cases include 30 base questions and all 38 behavioral cases. The two Dark Matter
+The 75 cases include 30 base questions and all 45 behavioral cases. The two Dark Matter
 questions require a `get-experience` result and an inline citation to
 `experience:dark-matter-technologies-2026-principal-engineer`. The first checks the title,
 employer and November 2026 start. The second checks investigations into AI assistants,
@@ -393,7 +393,7 @@ also **smoothly paced**: a minimum spacing of `windowMs / rpmLimit` is enforced 
 successive admissions (#307 Codex review, finding 1), so the window's whole allowance is never let
 through in a single instant burst the moment it has room — a retry re-acquiring its own slot is
 paced identically to a first attempt. A full run therefore paces itself over several minutes of
-deliberate waiting (roughly 15-20+ minutes for the current 68-case dataset) — that wait is
+deliberate waiting (roughly 15–23 minutes for the current 75-case dataset) — that wait is
 the fix working, not a hang.
 
 **One source for the number.** `FREE_TIER_RPM_CEILING = 15` (the quota rationale table above) minus
@@ -697,6 +697,12 @@ rationale lives in `docs/development.md` > "Continuous integration and branch pr
 its "What triggers the eval workflows" subsection). This section covers the three things those
 docs point back here for: running locally, expected cost, and what to do when a threshold fails.
 
+For relevant trusted runs, the workflow creates a disposable Neon branch using
+`NEON_API_KEY` and `NEON_PROJECT_ID`, migrates it and incrementally indexes the checkout
+before running the agent. Both semantic search and deterministic story lookup then see the
+same revision. The workflow deletes the branch even when the suite fails. Fork and
+Dependabot PRs skip these calls. Missing credentials fail a relevant trusted run.
+
 ### Running locally
 
 ```bash
@@ -704,7 +710,7 @@ pnpm eval:agent                          # root proxy — same as the filtered c
 pnpm --filter @hire-me-mcp/agent eval:agent
 
 # A full-dataset run, matching what CI runs (default local run is budget-capped to 8 cases):
-EVAL_MAX_CASES=68 EVAL_MAX_TOTAL_TOKENS=1500000 EVAL_MAX_COST_USD=3 pnpm eval:agent
+EVAL_MAX_CASES=75 EVAL_MAX_TOTAL_TOKENS=1800000 EVAL_MAX_COST_USD=3 pnpm eval:agent
 
 # Run just the current-role questions and keep their report separate.
 EVAL_CASE_IDS=exact-dark-matter-current-role,grounded-dark-matter-responsibilities \
@@ -718,8 +724,9 @@ Requires a real `GOOGLE_GENERATIVE_AI_API_KEY` in your environment (the local `.
 picked up automatically the same way the rest of this package resolves its provider — see
 "Provider abstraction" above), and — since #75, for the `rag-*`/`gap-blockchain`/`gap-genomics-bioinformatics`
 cases to exercise the real `search-career` tool rather than scoring a typed "unavailable" result —
-a real `DATABASE_URL` (the local `.env`'s value is valid; see the root README for how to point it
-at your own or a shared Neon branch). The command prints a summary to stdout and writes the full
+a real `DATABASE_URL`. To test unpublished content, point it at a disposable Neon branch,
+run `pnpm --filter @hire-me-mcp/core db:migrate` and `pnpm ingest` on that branch, then wait
+65 seconds for the embedding quota window to clear. The command prints a summary to stdout and writes the full
 report to `EVAL_REPORT_PATH` (default `packages/agent/eval-report.json`, gitignored); a threshold
 breach exits non-zero.
 
@@ -736,7 +743,8 @@ its own project so one surface cannot starve another: production chat, Preview-d
 allowance, shared with `retrieval-eval` and anyone running this suite locally against the same
 key. The required `preview-e2e` job spends none of it: since #264 its chat assertions run against
 a scripted, model-free response path. The agent and release-readiness workflows both run all
-68 cases with limits of 1,500,000 tokens and $3 estimated cost per run.
+75 cases with limits of 1,800,000 tokens and $3 estimated cost per run.
+The token cap allows about 20% above the projected 1.503 million tokens for the expanded corpus.
 A full run can use several provider requests per case. Check the report's `complete` flag,
 `unexecutedCaseIds` and case count before treating a run as full coverage.
 `EVAL_RPM_LIMIT` (default 10) caps real provider requests per rolling minute — counted at the model

@@ -21,6 +21,7 @@ import {
   extractCitationsFromToolResults,
   extractToolCallsFromToolResults,
   extractToolNamesFromToolResults,
+  failOnBlankAnswers,
   filterCasesByIds,
   persistEvalArtifacts,
   printReportSummary,
@@ -1270,6 +1271,7 @@ describe("createRunCase", () => {
     const result = await runCase("What has he built?");
 
     expect(generate).toHaveBeenCalledWith("What has he built?", {
+      maxSteps: 9,
       modelSettings: { maxRetries: 0 },
     });
     expect(result.answer).toBe("He built things [cite:skill:aws].");
@@ -1662,6 +1664,40 @@ describe("summarizeReportForCli", () => {
     scores: { ...groundedCase.scores, relevance: { score: 0.1, reason: "off target" } },
   };
 
+  it.each(["", "  \n"])(
+    "fails a blank answer even when aggregates pass and preserves the report (%j)",
+    (answer) => {
+      const report = buildReport({
+        promptVersion: "test-version",
+        modelId: "test-model",
+        cases: [{ ...groundedCase, answer }],
+        totals,
+        thresholds: { groundedness: 0.5, gapHonesty: 0.5, relevance: 0.5 },
+      });
+      expect(report.verdict.passed).toBe(true);
+      const checked = failOnBlankAnswers(report);
+      expect(checked).toEqual({
+        ...report,
+        verdict: { passed: false, failures: ["Case grounded-1 returned a blank answer."] },
+      });
+    },
+  );
+
+  it("retains existing failures after blank-answer failures", () => {
+    const report = buildReport({
+      promptVersion: "test-version",
+      modelId: "test-model",
+      cases: [{ ...weakRelevanceCase, answer: "" }],
+      totals,
+      thresholds: { groundedness: 0.5, gapHonesty: 0.5, relevance: 0.9 },
+    });
+    expect(report.verdict.passed).toBe(false);
+    expect(failOnBlankAnswers(report).verdict.failures).toEqual([
+      "Case weak-relevance-1 returned a blank answer.",
+      ...report.verdict.failures,
+    ]);
+  });
+
   it("reports a passing, complete run with no execution or threshold failure lines", () => {
     const report = buildReport({
       promptVersion: "test-version",
@@ -1671,7 +1707,7 @@ describe("summarizeReportForCli", () => {
       thresholds: { groundedness: 0.5, gapHonesty: 0.5, relevance: 0.5 },
     });
 
-    const summary = summarizeReportForCli(report);
+    const summary = summarizeReportForCli(failOnBlankAnswers(report));
 
     expect(summary.passed).toBe(true);
     expect(summary.executionFailureLines).toEqual([]);
@@ -2339,6 +2375,30 @@ describe("composed offline wiring — multi-step logical requests and a deadline
       execute: async () => ({ ok: true }),
     });
   }
+
+  it("returns final text after eight sequential tool steps like live chat", async () => {
+    let calls = 0;
+    const doGenerate = vi.fn(async () => {
+      calls += 1;
+      if (calls === 9) return generateResult("final answer");
+      const step = toolCallResult();
+      return {
+        ...step,
+        content: step.content.map((part) => ({ ...part, toolCallId: `call-${calls}` })),
+      };
+    });
+    const agent = new Agent({
+      id: "step-limit-test",
+      name: "Step limit test",
+      instructions: "test",
+      model: new MockLanguageModelV4({ doGenerate: doGenerate as never }),
+      tools: { "fake-tool": fakeTool() },
+    });
+    const result = await createRunCase(agent, createCaseAttemptTracker())("Compare these stories");
+    expect(doGenerate).toHaveBeenCalledTimes(9);
+    expect(result.toolCalls).toHaveLength(8);
+    expect(result.answer).toBe("final answer");
+  });
 
   async function runMultiStepAndDeadlineSuite() {
     // One virtual clock shared by the retry policy's own wait AND the

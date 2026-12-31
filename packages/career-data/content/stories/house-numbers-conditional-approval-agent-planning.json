@@ -1,0 +1,27 @@
+{
+  "id": "house-numbers-conditional-approval-agent-planning",
+  "experienceId": "house-numbers-2022-senior-full-stack-engineer",
+  "title": "The workflow Claude overlooked",
+  "primaryCompetency": "process-improvement",
+  "supportingCompetencies": ["technical-judgment", "problem-solving"],
+  "situation": "At House Numbers, we automatically processed conditional approval letters for mortgages. Each letter listed the lender’s outstanding requirements, and our system turned them into tasks for the team handling the loan.",
+  "task": "I was building a button so that if we missed a letter, someone on the team could run the same process manually.",
+  "actions": [
+    "I was using Claude as my coding agent for the button. When I reviewed Claude’s plan, I saw it left out creating the tasks and matching each one to the right requirement. We already had a workflow that did all of that. All we needed was a way for someone to start it. I asked Claude to start over and plan around reusing that workflow.",
+    "Later, I tested the button myself in our development environment and asked Claude to trace the request in New Relic."
+  ],
+  "results": [
+    "We shipped the button to production.",
+    "Once we had real retries, Claude successfully confirmed the trace in New Relic in later sessions."
+  ],
+  "reflection": "I kept seeing agents overlook work we’d already done, so I eventually changed the way I plan features with them. As the planning agent figures out what we need to build, it also looks through the project for what we can reuse. Then I give the plan to other agents who haven’t seen our conversation and ask them what they’d build from those instructions. If anything’s unclear, the planning agent revises the plan and a fresh group of reviewers reads it from scratch. I repeat that until an agent can tell what to build from the plan alone. That’s when I review it myself.",
+  "retrievalTags": [
+    "conditional-approval-letters",
+    "manual-retry",
+    "workflow-reuse",
+    "requirement-matching",
+    "agent-planning",
+    "fresh-reviewers",
+    "new-relic"
+  ]
+}

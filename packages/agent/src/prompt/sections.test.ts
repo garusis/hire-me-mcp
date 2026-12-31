@@ -523,3 +523,53 @@ describe("behavioral example fit and completeness", () => {
     );
   });
 });
+
+describe("incident questions and changes in practice (#366)", () => {
+  const policy = PROMPT_SECTIONS.find((section) => section.id === "retrievalPolicy")?.body.replace(
+    /\s+/g,
+    " ",
+  );
+
+  it("starts with story search for a specific incident even when a product is named", () => {
+    expect(policy).toMatch(
+      /incident.{0,100}what happened.{0,60}who found.{0,100}search-career first with sourceTypes: \["story"\].{0,70}product/i,
+    );
+    expect(policy).toMatch(/keep.{0,40}action.{0,30}object.{0,25}query/i);
+  });
+
+  it("retries a different event about the same subject before reporting a gap", () => {
+    expect(policy).toMatch(/different event.{0,80}retry.{0,50}story.{0,80}before reporting a gap/i);
+  });
+
+  it("preserves uncertainty about what someone found or concluded", () => {
+    const grounding = PROMPT_SECTIONS.find((section) => section.id === "groundingRules");
+    expect(grounding?.body).toMatch(/did not find.{0,100}impossible/is);
+  });
+
+  it("keeps anticipated effects and later reflections separate from observed events in summaries", () => {
+    const grounding = PROMPT_SECTIONS.find((section) => section.id === "groundingRules");
+    expect(grounding?.body).toMatch(/summar.{0,85}observed.{0,80}anticipated/is);
+    expect(grounding?.body).toMatch(/reflection.{0,80}claim.{0,40}incident/is);
+  });
+
+  it("reports verification through the last confirmed result when asked how a fix was checked", () => {
+    expect(policy).toMatch(/verification.{0,75}initial test.{0,80}later.{0,50}confirmed/i);
+  });
+
+  it("retains the concrete reviewer task when asked how a practice changed", () => {
+    expect(policy).toMatch(/practice changed.{0,80}reflection/i);
+    expect(policy).toMatch(/reviewers.{0,65}explain.{0,40}build.{0,30}plan alone/i);
+  });
+});
+
+describe("attribution in story summaries (#364)", () => {
+  it("distinguishes proposing a change from implementing it", () => {
+    const grounding = PROMPT_SECTIONS.find((section) => section.id === "groundingRules");
+    expect(grounding?.body).toMatch(/proposed.{0,70}another.{0,30}implemented.{0,45}credit/is);
+  });
+
+  it("keeps each source in its own marker when a claim needs several citations", () => {
+    const format = PROMPT_SECTIONS.find((section) => section.id === "citationFormat");
+    expect(format?.body).toMatch(/multiple sources.{0,65}separate marker.{0,65}one source/is);
+  });
+});

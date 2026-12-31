@@ -21,12 +21,15 @@
  */
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const DATASET_SIZE = 68;
+const DATASET_SIZE = 75;
 
 const AGENT_EVALS_PATH = ".github/workflows/agent-evals.yml";
 const RELEASE_READINESS_PATH = ".github/workflows/release-readiness.yml";
@@ -41,8 +44,8 @@ function readWorkflow(relativePath) {
  * single-occurrence-per-file `KEY: <value>` env lines both workflows
  * actually use. Handles two shapes seen in the real files:
  *
- *   EVAL_MAX_TOTAL_TOKENS: "1500000"                         (quoted literal)
- *   EVAL_MAX_CASES: ${{ github.event.inputs.max_cases || '68' }}  (GH
+ *   EVAL_MAX_TOTAL_TOKENS: "1800000"                         (quoted literal)
+ *   EVAL_MAX_CASES: ${{ github.event.inputs.max_cases || '75' }}  (GH
  *     expression with a single-quoted fallback — the value the normal
  *     PR/push route actually uses, since `github.event.inputs.max_cases`
  *     is only set for `workflow_dispatch`)
@@ -90,15 +93,21 @@ test("the documented full run uses the same case, token and cost caps", () => {
   const readme = readFileSync(`${REPO_ROOT}/packages/agent/README.md`, "utf8");
   assert.ok(
     readme.includes(
-      `EVAL_MAX_CASES=${DATASET_SIZE} EVAL_MAX_TOTAL_TOKENS=1500000 EVAL_MAX_COST_USD=3 pnpm eval:agent`,
+      `EVAL_MAX_CASES=${DATASET_SIZE} EVAL_MAX_TOTAL_TOKENS=1800000 EVAL_MAX_COST_USD=3 pnpm eval:agent`,
     ),
   );
+});
+
+test("the agent guide accounts for all 45 behavioral cases in the full run", () => {
+  const readme = readFileSync(`${REPO_ROOT}/packages/agent/README.md`, "utf8");
+  assert.match(readme, /75 cases include 30 base questions and all 45 behavioral cases/);
+  assert.match(readme, /75 cases with limits of 1,800,000 tokens and \$3 estimated cost per run/);
 });
 
 test("both full runs retain the token and cost safeguards", () => {
   for (const path of [AGENT_EVALS_PATH, RELEASE_READINESS_PATH]) {
     const yamlText = readWorkflow(path);
-    assert.equal(extractEnvNumber(yamlText, "EVAL_MAX_TOTAL_TOKENS"), 1_500_000);
+    assert.equal(extractEnvNumber(yamlText, "EVAL_MAX_TOTAL_TOKENS"), 1_800_000);
     assert.equal(extractEnvNumber(yamlText, "EVAL_MAX_COST_USD"), 3);
   }
 });
@@ -143,7 +152,7 @@ test("release-readiness.yml's job timeout budgets more time than agent-evals.yml
 
   // release-readiness's single job runs the ENTIRE pyramid — unit,
   // db-integration, e2e-smoke, mcp-protocol, retrieval-eval, agent-evals
-  // (the same full 68-case run agent-evals.yml budgets 60 minutes for on
+  // (the same full 75-case run agent-evals.yml budgets 60 minutes for on
   // its own), production-scripted-chat-refused, production-e2e,
   // production-chat-live, and production-lighthouse — plus its own
   // up-front Gemini slot wait. Its timeout must strictly exceed
@@ -154,4 +163,74 @@ test("release-readiness.yml's job timeout budgets more time than agent-evals.yml
     `release-readiness.yml's job timeout (${releaseReadinessTimeout}m) must exceed agent-evals.yml's ` +
       `(${agentEvalsTimeout}m) — release-readiness runs that same full eval suite plus the rest of the pyramid`,
   );
+});
+
+test("agent evals ingest the candidate into an isolated branch and always clean it up", () => {
+  const yaml = readWorkflow(AGENT_EVALS_PATH);
+  assert.doesNotMatch(yaml, /secrets\.DATABASE_URL/);
+  const steps = yaml.split(/^ {6}- name: /m);
+  const commands = [
+    "node scripts/ci/gemini-slot.mjs",
+    "pnpm turbo run build",
+    "node scripts/ci/retrieval-eval/neon-branch.mjs create",
+    "pnpm --filter @hire-me-mcp/core db:migrate",
+    "pnpm ingest",
+    "sleep 65",
+    "pnpm eval:agent",
+  ];
+  let last = -1;
+  for (const command of commands) {
+    const idx = steps.findIndex((step) => step.includes(`run: ${command}`));
+    assert.ok(idx > last, `missing or out of order: ${command}`);
+    assert.match(steps[idx], /if: steps\.secrets-check\.outputs\.available == 'true'/);
+    last = idx;
+  }
+  const cleanup = steps.findIndex((s) =>
+    s.includes("run: node scripts/ci/retrieval-eval/neon-branch.mjs delete"),
+  );
+  assert.ok(cleanup > last);
+  assert.match(steps[cleanup], /if: always\(\) && steps\.neon-branch\.outcome == 'success'/);
+  assert.match(
+    steps[cleanup],
+    /NEON_BRANCH_ID: \$\{\{ steps\.neon-branch\.outputs\.branch-id \}\}/,
+  );
+});
+
+test("agent evals skip irrelevant and untrusted runs but fail on missing trusted credentials", (t) => {
+  const yaml = readWorkflow(AGENT_EVALS_PATH);
+  const step = yaml.split(/^ {6}- name: /m).find((s) => s.includes("id: secrets-check"));
+  assert.match(step, /github\.event\.pull_request\.head\.repo\.full_name != github\.repository/);
+  assert.match(step, /github\.actor == 'dependabot\[bot\]'/);
+  assert.match(step, /github\.event\.pull_request\.user\.login == 'dependabot\[bot\]'/);
+  assert.match(step, /RELEVANT: \$\{\{ steps\.relevance\.outputs\.relevant \}\}/);
+  const script = step.split("run: |\n")[1].replace(/^ {10}/gm, "");
+  const env = {
+    RELEVANT: "true",
+    UNTRUSTED: "false",
+    GOOGLE_GENERATIVE_AI_API_KEY: "test",
+    NEON_API_KEY: "test",
+    NEON_PROJECT_ID: "test",
+  };
+  const dir = mkdtempSync(join(tmpdir(), "eval-secrets-check-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const output = join(dir, "output");
+  const run = (overrides) => {
+    rmSync(output, { force: true });
+    return spawnSync("bash", ["-ec", script], {
+      env: { ...env, ...overrides, GITHUB_OUTPUT: output },
+      encoding: "utf8",
+    });
+  };
+  for (const overrides of [{ RELEVANT: "false" }, { UNTRUSTED: "true" }]) {
+    const result = run({ ...overrides, NEON_API_KEY: "" });
+    assert.equal(result.status, 0);
+    assert.equal(readFileSync(output, "utf8").trim(), "available=false");
+  }
+  for (const key of ["GOOGLE_GENERATIVE_AI_API_KEY", "NEON_API_KEY", "NEON_PROJECT_ID"]) {
+    const result = run({ [key]: "" });
+    assert.equal(result.status, 1, key);
+    assert.match(result.stdout, /::error::/);
+  }
+  assert.equal(run({}).status, 0);
+  assert.equal(readFileSync(output, "utf8").trim(), "available=true");
 });

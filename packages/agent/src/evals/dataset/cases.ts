@@ -515,6 +515,6 @@ export const EVAL_CASES: readonly EvalCase[] = [
       "experience/dark-matter-technologies-2026-principal-engineer.json: assistant investigations, prototype integration and advice on document extraction. Production delivery is unconfirmed. Keep earlier results with experience/house-numbers-2022-senior-full-stack-engineer.json.",
   },
 
-  // ---- #295 locked 38-case behavioral-story manifest ----
+  // ---- #295 and #362 45-case behavioral-story manifest ----
   ...STORY_MANIFEST_CASES,
 ];

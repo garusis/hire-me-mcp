@@ -579,7 +579,7 @@ export function createCaseAttemptTracker(): CaseAttemptTracker & {
 
 /**
  * The slice of Mastra's `Agent` this module actually calls —
- * `agent.generate(question, { modelSettings: { maxRetries: 0 } })`. Narrowed
+ * `agent.generate(question, { maxSteps, modelSettings: { maxRetries: 0 } })`. Narrowed
  * so {@link createRunCase} is testable with a fake, never a real `Agent`.
  *
  * #307 second independent-review correction, finding 2: the real
@@ -594,7 +594,7 @@ export function createCaseAttemptTracker(): CaseAttemptTracker & {
 export interface GenerateLike {
   generate: (
     question: string,
-    options?: { modelSettings?: { maxRetries?: number } },
+    options?: { maxSteps?: number; modelSettings?: { maxRetries?: number } },
   ) => Promise<{
     text: string;
     toolResults?: unknown[];
@@ -696,7 +696,12 @@ export function createRunCase(
     tracker.reset();
     let result: Awaited<ReturnType<GenerateLike["generate"]>>;
     try {
-      result = await agent.generate(question, { modelSettings: { maxRetries: 0 } });
+      // Match live chat's default (apps/web/app/api/chat/handler.ts). Mastra
+      // counts the final answer as a step and can stop silently after a tool.
+      result = await agent.generate(question, {
+        maxSteps: 8 + 1,
+        modelSettings: { maxRetries: 0 },
+      });
     } catch (error) {
       // #307 second independent-review correction, 2nd round, finding 2: a
       // BudgetExceededError (thrown by `./retry.ts`'s `beforeAttempt` hook
@@ -1069,6 +1074,19 @@ export async function persistEvalArtifacts(params: {
   }
 }
 
+/** Reject empty generations after scoring so their tool traces and usage remain in the artifact. */
+export function failOnBlankAnswers(report: EvalReport): EvalReport {
+  const failures = report.cases
+    .filter((item) => item.answer.trim() === "")
+    .map((item) => `Case ${item.id} returned a blank answer.`);
+  if (failures.length === 0) return report;
+  // Execution failures must stay at the end for summarizeReportForCli.
+  return {
+    ...report,
+    verdict: { passed: false, failures: [...failures, ...report.verdict.failures] },
+  };
+}
+
 async function main(): Promise<void> {
   const envConfig = resolveRunnerEnvConfig();
   const modelId = resolveChatModelConfig().modelId;
@@ -1179,7 +1197,7 @@ async function main(): Promise<void> {
     // the durable report artifact. Only reachable once `runEvalSuite`
     // returns without throwing — see `persistEvalArtifacts` below for what
     // happens when it doesn't.
-    report = { ...report, observability: observability.log(observabilityMeta) };
+    report = { ...failOnBlankAnswers(report), observability: observability.log(observabilityMeta) };
   } finally {
     // #307 options 1+2: written regardless of how the run ends (success,
     // budget stop, or a terminal error propagating out of runEvalSuite) —

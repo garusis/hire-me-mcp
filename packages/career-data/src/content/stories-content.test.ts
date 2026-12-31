@@ -7,8 +7,8 @@ import { loadContentDir, validateContentDir } from "./loader.js";
 
 /**
  * Invariant tests over the real, authored `content/stories/*.json` entries
- * (#289) — the behavioral-story corpus authored in #290 from the sixteen
- * owner-approved story comments on that issue. These assert the corpus facts
+ * (#289) — the behavioral-story corpus from #290 and #356.
+ * These assert the corpus facts
  * and factual boundaries (#300, #305) without overfitting full prose.
  */
 const contentDir = fileURLToPath(new URL("../../content/", import.meta.url));
@@ -45,7 +45,7 @@ describe("real content: stories/*.json", () => {
   });
 });
 
-/** The sixteen owner-approved story ids from #290, in approval order. */
+/** The owner-approved story ids from #290 and #356, in approval order. */
 const APPROVED_STORY_IDS = [
   "xogito-client-account-recovery",
   "mutual-informal-leadership",
@@ -63,6 +63,9 @@ const APPROVED_STORY_IDS = [
   "belatrix-destructive-deployment-accountability",
   "house-numbers-cross-service-debugging-skill",
   "house-numbers-ai-pivot-after-paternity-leave",
+  "house-numbers-conditional-approval-agent-planning",
+  "house-numbers-repeat-upload-agent-qa",
+  "house-numbers-front-agent-research-verification",
 ];
 
 /** Every string field of a story joined, for boundary regexes that must hold anywhere in the story. */
@@ -70,7 +73,7 @@ function storyText(story: Record<string, unknown>): string {
   return JSON.stringify(story);
 }
 
-describe("real content: the #290 story corpus", () => {
+describe("real content: the #290 and #356 story corpus", () => {
   const dataset = loadContentDir(contentDir);
   const byId = new Map(dataset.stories.map((story) => [story.id, story]));
   const story = (id: string) => {
@@ -79,7 +82,8 @@ describe("real content: the #290 story corpus", () => {
     return found;
   };
 
-  it("contains exactly the sixteen owner-approved stories, one file per story id", () => {
+  it("contains exactly the nineteen owner-approved stories, one file per story id", () => {
+    expect(dataset.stories).toHaveLength(19);
     expect([...byId.keys()].sort()).toEqual([...APPROVED_STORY_IDS].sort());
     const files = fs.readdirSync(storiesDir).filter((file) => file.endsWith(".json"));
     expect(files.sort()).toEqual(APPROVED_STORY_IDS.map((id) => `${id}.json`).sort());
@@ -97,7 +101,7 @@ describe("real content: the #290 story corpus", () => {
     }
   });
 
-  it("carries the owner-reviewed minimized tag sets locked in #305 decision 3 (176 assignments, 166 distinct)", () => {
+  it("preserves the #305 tag counts and adds the #358 discovery facets", () => {
     const tags = dataset.stories.flatMap((entry) => entry.retrievalTags);
     // #307 owner-authorized correction: to resolve the story-scoped preference collisions the
     // real-run diagnosis found, one retrieval tag was REPLACED (not appended) in each of two
@@ -110,8 +114,11 @@ describe("real content: the #290 story corpus", () => {
     // locked 90-story-chunk count in `packages/core/src/chunking/index.test.ts` is unaffected).
     // Both new tags are accurate paraphrases of facts already stated in each story's own text,
     // never a narrative or fact change.
-    expect(tags).toHaveLength(176);
-    expect(new Set(tags).size).toBe(166);
+    const original = APPROVED_STORY_IDS.slice(0, 16).flatMap((id) => story(id).retrievalTags);
+    expect(original).toHaveLength(176);
+    expect(new Set(original).size).toBe(166);
+    expect(tags).toHaveLength(197);
+    expect(new Set(tags).size).toBe(185);
     for (const entry of dataset.stories) {
       expect(entry.retrievalTags.length).toBeGreaterThanOrEqual(6);
       expect(entry.retrievalTags.length).toBeLessThanOrEqual(15);
@@ -170,6 +177,7 @@ describe("real content: the #290 story corpus", () => {
     expect([...primaries].sort()).toEqual(
       [
         "adaptability",
+        "customer-focus",
         "influence",
         "leadership",
         "learning-from-failure",
@@ -257,6 +265,97 @@ describe("real content: the #290 story corpus", () => {
 
     it("never claims formal authority", () => {
       expect(xogito().task).toMatch(/no formal product-management authority/);
+    });
+  });
+
+  describe("House Numbers coding agent stories (#356)", () => {
+    it("links twelve stories directly to House Numbers", () => {
+      const direct = dataset.stories.filter(
+        (entry) => entry.experienceId === "house-numbers-2022-senior-full-stack-engineer",
+      );
+      expect(direct).toHaveLength(12);
+      expect(direct.map((entry) => entry.id).sort()).toEqual(
+        APPROVED_STORY_IDS.filter((id) => id.startsWith("house-numbers-")).sort(),
+      );
+    });
+
+    it("017 separates the development test, production evidence and later planning practice", () => {
+      const retry = story("house-numbers-conditional-approval-agent-planning");
+      expect(retry.title).toBe("The workflow Claude overlooked");
+      expect(retry.primaryCompetency).toBe("process-improvement");
+      expect(retry.supportingCompetencies).toEqual(["technical-judgment", "problem-solving"]);
+      expect(retry.actions[0]).toMatch(
+        /left out creating the tasks and matching each one to the right requirement.*I asked Claude.*reusing that workflow/,
+      );
+      expect(retry.actions[1]).toMatch(
+        /I tested the button myself.*development.*asked Claude to trace/,
+      );
+      expect(retry.results).toEqual([
+        "We shipped the button to production.",
+        "Once we had real retries, Claude successfully confirmed the trace in New Relic in later sessions.",
+      ]);
+      expect(retry.reflection).toMatch(
+        /I kept seeing agents.*what we can reuse.*what they’d build.*fresh group of reviewers.*plan alone.*I review it myself/,
+      );
+    });
+
+    it("018 shares 008’s estimates and observed outcomes but focuses on completing a second upload", () => {
+      const upload = story("house-numbers-repeat-upload-agent-qa");
+      const privacy = story("house-numbers-secure-public-document-upload");
+      expect(upload.title).toBe("Uploading one more file");
+      expect(upload.primaryCompetency).toBe("customer-focus");
+      expect(upload.supportingCompetencies).toEqual(["process-improvement", "technical-judgment"]);
+      expect(upload.task).toContain(
+        "same public upload page I redesigned for privacy and traceability",
+      );
+      for (const entry of [privacy, upload]) {
+        expect(entry.situation).toMatch(/we estimated that (roughly )?two out of every three/);
+        expect(entry.results[0]).toMatch(
+          /complaints about failed uploads stopped|borrowers stopped reporting failed uploads/,
+        );
+        expect(entry.results[1]).toMatch(/cases we reviewed|every case we looked into/);
+        expect(entry.results[1]).toMatch(/renamed, archived,? or moved/);
+      }
+      expect(upload.actions[0]).toMatch(
+        /Claude suggested changing the backend.*reset the CAPTCHA.*browser.*after every submission/,
+      );
+      expect(upload.actions[1]).toMatch(
+        /development environment.*couldn’t even get back to the form.*I asked Claude.*start another upload/,
+      );
+      expect(upload.reflection).toMatch(
+        /measurable goals.*test plan before we start coding.*I’d ask the agents to upload a file.*confirmation screen.*another file without refreshing.*confirm both went through.*agents verify each goal.*I do the final round of manual QA/,
+      );
+    });
+
+    it("019 distinguishes actual reopenings from imagined notifications and credits Marcos’s research", () => {
+      const handoff = story("house-numbers-front-agent-research-verification");
+      expect(handoff.title).toBe("Reassigning emails without reopening resolved conversations");
+      expect(handoff.primaryCompetency).toBe("technical-judgment");
+      expect(handoff.retrievalTags).toContain("coding-agent-api-research");
+      expect(handoff.supportingCompetencies).toEqual([
+        "customer-focus",
+        "risk-management",
+        "process-improvement",
+      ]);
+      expect(handoff.actions[0]).toMatch(
+        /Claude built the first version.*reopened.*I had to close again by hand/,
+      );
+      expect(handoff.actions[1]).toMatch(
+        /we considered.*I put myself in the shoes.*flood of notifications/,
+      );
+      expect(handoff.actions[1]).toMatch(
+        /I’d seen the first version reopen conversations.*I was imagining the notifications.*might trigger/,
+      );
+      expect(handoff.actions[2]).toMatch(
+        /Claude still couldn’t find a way to do both things at once/,
+      );
+      expect(handoff.actions[2]).toMatch(
+        /I dug into Front’s documentation myself.*assignee, status and tags in a single call.*already using it.*I asked Claude to reuse it/,
+      );
+      expect(handoff.results).toEqual(["That’s what we shipped, and it worked without a hitch."]);
+      expect(handoff.reflection).toMatch(
+        /I give several agents the same question.*independently, in parallel.*leave out what the first agent found.*read each answer myself/,
+      );
     });
   });
 
